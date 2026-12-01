@@ -1,5 +1,5 @@
-import { request } from '../api.js';
-import { $, $$, esc, icon, modal, options, money, formatDate, badge, personName, courtName, localDate, formError, toast, confirmDialog, brand } from '../common.js';
+import { request } from '../api.js?v=staff-20261201';
+import { $, $$, esc, icon, modal, options, money, formatDate, badge, personName, courtName, localDate, formError, toast, confirmDialog, brand } from '../common.js?v=staff-20261201';
 
 export const hours = (start = 6, end = 23) => Array.from({ length: end - start + 1 }, (_, index) => `${String(index + start).padStart(2, '0')}:00`);
 export function serviceInputs(data, selected = []) {

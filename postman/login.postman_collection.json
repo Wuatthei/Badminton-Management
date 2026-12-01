@@ -2,7 +2,7 @@
   "info": {
     "name": "Badminton Management - Đăng nhập và đăng xuất PHP Session",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Điền email/password của tài khoản active hiện có và expected_role (customer/admin), rồi chạy 01-15 đúng thứ tự với Cookie Jar bật. Không tạo tài khoản/admin, không sửa dữ liệu. Xem LOGIN_TESTS.md để kiểm tra inactive/blocked/admin bằng tài khoản thử riêng. Đã bổ sung 16-23 để thử logout: header X-Requested-With bắt buộc, không body, dùng Cookie Jar; kiểm tra CSRF và session đã hủy. Xem LOGOUT_TESTS.md."
+    "description": "Điền email/password của tài khoản active hiện có và expected_role (customer/admin/staff), rồi chạy 01-15 đúng thứ tự với Cookie Jar bật. Không tạo tài khoản/admin, không sửa dữ liệu. Xem LOGIN_TESTS.md để kiểm tra inactive/blocked/admin bằng tài khoản thử riêng. Đã bổ sung 16-23 để thử logout: header X-Requested-With bắt buộc, không body, dùng Cookie Jar; kiểm tra CSRF và session đã hủy. Xem LOGOUT_TESTS.md. Staff được hỗ trợ: điền tài khoản của bạn, đặt expected_role=staff; staff phải đến frontend/staff/dashboard.html."
   },
   "variable": [
     {
@@ -482,7 +482,7 @@
               "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
               "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });",
               "pm.test(\"Không tin role client\", () => pm.expect(result.data.role).to.eql(pm.collectionVariables.get(\"expected_role\")));",
-              "pm.test(\"Không chuyển hướng ra ngoài\", () => pm.expect(result.redirect_url).to.match(/^\\/badminton-management\\/frontend\\/(admin|customer)\\//));"
+              "pm.test(\"Không chuyển hướng ra ngoài\", () => pm.expect(result.redirect_url).to.match(/^\\/badminton-management\\/frontend\\/(admin|staff|customer)\\//));"
             ]
           }
         }

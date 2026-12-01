@@ -25,3 +25,5 @@ backend/
 - Backend đã có đăng ký/đăng nhập/đăng xuất; không triển khai khôi phục hoặc đổi mật khẩu trong nhiệm vụ này.
 
 Xem `../postman/REGISTER_TESTS.md`, `../postman/LOGIN_TESTS.md`, `../postman/LOGOUT_TESTS.md` và `../VERIFICATION.md` để kiểm thử; không thay đổi cấu trúc bảng MySQL hoặc giao diện frontend khi điều chỉnh đường dẫn.
+
+Đăng nhập hỗ trợ ba vai trò theo MySQL: admin → frontend/admin/dashboard.html; staff → frontend/staff/dashboard.html; customer → frontend/customer/courts.html. Đọc lại Session cũng chấp nhận staff. Không hardcode tài khoản, không thay đổi đăng ký hoặc logout.

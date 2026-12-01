@@ -15,7 +15,7 @@ Header: `Content-Type: application/json`
 }
 ```
 
-Dùng email/mật khẩu của tài khoản trong MySQL, không phải giá trị ví dụ. Email được trim và kiểm tra kiểu/định dạng/giới hạn 255 ký tự; mật khẩu giữ nguyên, kể cả khoảng trắng. PDO Prepared Statements tìm users theo email; password_verify xác thực hash. Sai email hoặc mật khẩu cùng trả 401 và cùng thông báo. Chỉ tài khoản active thuộc admin/customer được đăng nhập; inactive/blocked trả 403 sau khi mật khẩu đã đúng. Role/URL gửi từ client bị bỏ qua. Không cập nhật dữ liệu tài khoản trong quá trình đăng nhập.
+Dùng email/mật khẩu của tài khoản trong MySQL, không phải giá trị ví dụ. Email được trim và kiểm tra kiểu/định dạng/giới hạn 255 ký tự; mật khẩu giữ nguyên, kể cả khoảng trắng. PDO Prepared Statements tìm users theo email; password_verify xác thực hash. Sai email hoặc mật khẩu cùng trả 401 và cùng thông báo. Chỉ tài khoản active thuộc admin/staff/customer được đăng nhập; inactive/blocked trả 403 sau khi mật khẩu đã đúng. Role/URL gửi từ client bị bỏ qua. Không cập nhật dữ liệu tài khoản trong quá trình đăng nhập.
 
 Kết quả: 200 thành công; 400 dữ liệu/JSON sai; 401 sai tài khoản/mật khẩu; 403 trạng thái/role bị từ chối; 405 phương thức khác POST; 500 lỗi hệ thống. Response không chứa mật khẩu/hash hoặc lỗi SQL riêng tư.
 
@@ -25,7 +25,7 @@ Kết quả: 200 thành công; 400 dữ liệu/JSON sai; 401 sai tài khoản/m�
 - Session chỉ lưu user_id, full_name, email, role, logged_in; không lưu mật khẩu/hash.
 - Cookie HttpOnly, SameSite=Lax, thời hạn phiên trình duyệt, đường dẫn dự án; Secure chỉ khi HTTPS thực sự bật. HTTP localhost không bắt buộc Secure.
 - Strict session mode và only-cookies được bật trong API, không đổi php.ini hoặc XAMPP.
-- Admin đến `frontend/admin/dashboard.html`; customer đến `frontend/customer/courts.html`. Hai file đã tồn tại. Bỏ qua URL next, role và redirect_url do người dùng gửi.
+- Admin đến `frontend/admin/dashboard.html`; staff đến `frontend/staff/dashboard.html`; customer đến `frontend/customer/courts.html`. Các file đã tồn tại. Bỏ qua URL next, role và redirect_url do người dùng gửi.
 - Để các trang sau chuyển hướng dùng cùng phiên, POST `{"action":"session"}` tới **cùng login.php**. Trả data là danh tính hiện tại hoặc null. API đọc lại role/status trong MySQL; không thêm API session riêng, không tin LocalStorage.
 - Dữ liệu sân/đặt sân/hóa đơn vẫn là mẫu. Adapter cấp danh tính từ PHP Session cho lớp hiển thị mẫu; dữ liệu role/accountId cũ trong LocalStorage không còn xác thực được.
 - Guard của HTML hỗ trợ chuyển hướng; các API nghiệp vụ tương lai vẫn phải kiểm tra Session/quyền tại backend. Không coi chuyển hướng frontend là cơ chế bảo mật đầy đủ.
@@ -35,7 +35,7 @@ Kết quả: 200 thành công; 400 dữ liệu/JSON sai; 401 sai tài khoản/m�
 1. Bật Apache cổng 9000, MySQL cổng 3307 trong XAMPP.
 2. Mở `http://localhost:9000/badminton-management/login.html`. Nếu tab giữ mã cũ, Ctrl+F5 hoặc mở `login.html?verify=login-20261201`.
 3. Import `postman/login.postman_collection.json`.
-4. Điền biến collection email/password của tài khoản active đã đăng ký; expected_role là customer hoặc admin theo dữ liệu MySQL. Không chia sẻ collection chứa mật khẩu đã điền.
+4. Điền biến collection email/password của tài khoản active đã đăng ký; expected_role là customer, admin hoặc staff theo dữ liệu MySQL. Không chia sẻ collection chứa mật khẩu đã điền.
 5. Bật Cookie Jar và chạy 23 request theo thứ tự (01–15 cho đăng nhập, 16–23 bổ sung kiểm tra đăng xuất/CSRF/phiên bị hủy). Kiểm tra PHPSESSID trong Cookies; không cần chép Session ID vào body hoặc LocalStorage.
 6. Khi có tài khoản thử admin/inactive/blocked riêng, gửi body tương ứng và đối chiếu 200/403 theo bảng dưới; không sửa trạng thái tài khoản thật để thử. Nếu chạy cả collection bằng tài khoản admin, đặt expected_role=admin.
 7. Lỗi kết nối database chỉ kiểm tra trong bản sao biệt lập; không ngắt MySQL hay sửa cấu hình thật.
@@ -89,3 +89,18 @@ Collection đã được kiểm tra JSON, đường dẫn và cú pháp script; 
 - Backend nghiệp vụ và liên kết hồ sơ/dữ liệu đặt sân thật vẫn thuộc nhiệm vụ sau; dữ liệu ngoài đăng ký/đăng nhập còn là mẫu.
 - REGISTER_TASK.md thiếu ở gốc lúc bắt đầu; không tự tạo lại. Không sửa LOGIN_TASK.md.
 - Không còn lỗi đăng nhập quan sát được trong các kiểm thử đã thực hiện; chưa kiểm tra mọi trình duyệt/thiết bị hoặc HTTPS Apache thực tế.
+
+Để kiểm thử staff bằng collection hiện có, điền email/mật khẩu tài khoản staff của bạn và đặt expected_role=staff. Không lưu mật khẩu đã điền vào collection chia sẻ.
+
+## Bổ sung đăng nhập staff — 01/12/2026
+
+- Đã rà soát các tệp mã nguồn và cấu trúc hiện tại. Tài khoản staff được người dùng chỉ định đã tồn tại (ID 65), role=staff, status=active; mật khẩu cung cấp khớp hash. Không tạo hoặc cập nhật tài khoản, không hardcode email/mật khẩu trong PHP/JavaScript.
+- Sửa ba điểm: thêm staff vào bản đồ đích của backend/api/login.php (đăng nhập và đọc Session), cho phép role staff trong frontend/assets/js/api.js, thêm trang đích staff ở frontend/assets/js/auth.js.
+- Trang đích: http://localhost:9000/badminton-management/frontend/staff/dashboard.html. Vai trò vẫn lấy từ MySQL; role/URL gửi từ client không nâng quyền.
+- Các thay đổi còn lại ở mã nguồn chỉ là phiên bản import/module để trình duyệt tải bản hỗ trợ ba vai trò; CSS và thiết kế giữ nguyên.
+- **12/12 kiểm tra HTTP thực tế đạt:** đăng nhập staff, giữ phiên, bỏ qua role/URL giả, trang staff HTTP 200, logout staff, customer hồi quy và đăng ký trùng.
+- **15/15 nhóm JavaScript đạt**, gồm điều hướng đúng admin/staff/customer, xử lý lỗi, không tin LocalStorage, logout và hồi quy đăng ký.
+- **16/16 tình huống backend biệt lập đạt:** ba vai trò hợp lệ, role lạ bị chặn, inactive/blocked, Session và lỗi hệ thống. Không tạo admin hoặc sửa trạng thái tài khoản thật.
+- **Trình duyệt thực tế đạt:** đăng nhập tài khoản staff được chỉ định, hiển thị dashboard và menu nhân viên; tải lại vẫn giữ phiên; truy cập dashboard admin được đưa về dashboard staff; đăng xuất về login; Back sau logout không vào được trang staff. Không quan sát lỗi/cảnh báo console.
+- Cấu trúc MySQL và dấu vân tay của toàn bộ **23** tài khoản trước/sau khớp hoàn toàn. API đăng ký, logout, file PDO và CSS giữ nguyên.
+- Postman vẫn 23 request, đã bổ sung staff vào kiểm tra đường dẫn chuyển hướng. Khi thử staff, đặt expected_role=staff. Không đưa mật khẩu vào mã nguồn hoặc tài liệu.

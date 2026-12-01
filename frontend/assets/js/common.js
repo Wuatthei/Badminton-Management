@@ -1,4 +1,4 @@
-import { request } from './api.js?v=logout-20261201';
+import { request } from './api.js?v=staff-20261201';
 import { CONFIG, STATUS_LABELS } from './config.js';
 export { localDate, shiftDate } from './mock-data.js';
 

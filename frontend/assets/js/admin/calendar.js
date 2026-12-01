@@ -1,5 +1,5 @@
-import { request } from '../api.js';
-import { $, $$, esc, icon, heading, options, formatDate, localDate, shiftDate, personName, toast } from '../common.js';
+import { request } from '../api.js?v=staff-20261201';
+import { $, $$, esc, icon, heading, options, formatDate, localDate, shiftDate, personName, toast } from '../common.js?v=staff-20261201';
 import { openBookingDetails, openBookingForm, hours } from './booking-actions.js';
 
 export function renderCalendar(initialData) {

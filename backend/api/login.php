@@ -55,10 +55,11 @@ if (!is_string($action) || !in_array($action, ['login', 'session'], true)) {
     loginResponse(400, false, 'Yêu cầu đăng nhập không hợp lệ.');
 }
 
-// Hai trang đích đã tồn tại; không nhận URL hoặc vai trò chuyển hướng từ client.
+// Các trang đích theo vai trò đã tồn tại; không nhận URL hoặc vai trò chuyển hướng từ client.
 $basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/badminton-management/backend/api/login.php', 3)), '/');
 $redirects = [
     'admin' => $basePath . '/frontend/admin/dashboard.html',
+    'staff' => $basePath . '/frontend/staff/dashboard.html',
     'customer' => $basePath . '/frontend/customer/courts.html',
 ];
 

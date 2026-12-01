@@ -44,7 +44,7 @@ export async function request(action, payload = {}) {
     if (isAuthentication) {
       if (action === 'session' && result.data === null) return null;
       const user = result.data;
-      if (!user || !['admin', 'customer'].includes(user.role) || !Number.isInteger(user.id) || typeof user.full_name !== 'string') {
+      if (!user || !['admin', 'staff', 'customer'].includes(user.role) || !Number.isInteger(user.id) || typeof user.full_name !== 'string') {
         throw new Error('Thông tin phiên đăng nhập không hợp lệ.');
       }
       return { ...user, name: user.full_name, avatar: '', personId: null, status: 'active' };

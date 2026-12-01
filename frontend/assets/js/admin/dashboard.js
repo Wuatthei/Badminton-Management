@@ -1,5 +1,5 @@
-import { request } from '../api.js';
-import { $, $$, esc, icon, money, formatDate, badge, avatar, personName, courtName, localDate, shiftDate, heading, link, empty } from '../common.js';
+import { request } from '../api.js?v=staff-20261201';
+import { $, $$, esc, icon, money, formatDate, badge, avatar, personName, courtName, localDate, shiftDate, heading, link, empty } from '../common.js?v=staff-20261201';
 import { openBookingForm, openBookingDetails } from './booking-actions.js';
 
 export function statCard(label, value, symbol, note, highlight = '') {

@@ -1,5 +1,5 @@
-import { request } from '../api.js';
-import { $, $$, heading, badge, esc, courtName, personName, formatDate, money, empty, toast, formError, confirmDialog } from '../common.js';
+import { request } from '../api.js?v=staff-20261201';
+import { $, $$, heading, badge, esc, courtName, personName, formatDate, money, empty, toast, formError, confirmDialog } from '../common.js?v=staff-20261201';
 import { openBookingDetails, openServices } from '../admin/booking-actions.js';
 
 export function renderWorkflow(data, page) {

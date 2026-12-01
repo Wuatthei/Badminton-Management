@@ -1,6 +1,6 @@
-import { request } from '../api.js';
+import { request } from '../api.js?v=staff-20261201';
 import { BOOKING_STATUS } from '../config.js';
-import { $, $$, esc, icon, brand, link, asset, money, formatDate, badge, imageSource, heading, empty, options, localDate, shiftDate, toast } from '../common.js';
+import { $, $$, esc, icon, brand, link, asset, money, formatDate, badge, imageSource, heading, empty, options, localDate, shiftDate, toast } from '../common.js?v=staff-20261201';
 import { bookingDetails, openBookingDetails } from '../admin/booking-actions.js';
 
 export function courtCard(court) {

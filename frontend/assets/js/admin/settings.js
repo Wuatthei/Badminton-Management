@@ -1,5 +1,5 @@
-import { request } from '../api.js';
-import { $, esc, heading, toast, formError, confirmDialog, readImage } from '../common.js';
+import { request } from '../api.js?v=staff-20261201';
+import { $, esc, heading, toast, formError, confirmDialog, readImage } from '../common.js?v=staff-20261201';
 
 export function renderSettings(data) {
   let logo = data.settings.logo || '';

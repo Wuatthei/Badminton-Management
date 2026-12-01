@@ -1,5 +1,5 @@
-import { request } from '../api.js';
-import { $, $$, esc, heading, icon, localDate, shiftDate, money, formatDate, options, personName, downloadCSV, toast, empty } from '../common.js';
+import { request } from '../api.js?v=staff-20261201';
+import { $, $$, esc, heading, icon, localDate, shiftDate, money, formatDate, options, personName, downloadCSV, toast, empty } from '../common.js?v=staff-20261201';
 import { statCard, lineChart } from './dashboard.js';
 
 export function renderReports(data) {

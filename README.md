@@ -13,9 +13,9 @@ Không cần npm, Node.js hoặc framework. Không mở HTML bằng `file://`: J
 
 ## Đăng nhập và phiên
 
-Mở **http://localhost:9000/badminton-management/login.html** và dùng tài khoản trong bảng MySQL `users`. API chỉ hỗ trợ `admin` và `customer`; đăng ký tiếp tục tạo `customer/active`. Không tự tạo admin hoặc thay đổi tài khoản có sẵn.
+Mở **http://localhost:9000/badminton-management/login.html** và dùng tài khoản trong bảng MySQL `users`. API hỗ trợ `admin`, `staff` và `customer`; đăng ký tiếp tục tạo `customer/active`. Không tự tạo admin hoặc thay đổi tài khoản có sẵn.
 
-Đăng nhập dùng PHP Session với cookie HttpOnly, SameSite=Lax và Secure khi HTTPS. Mật khẩu không được lưu trong LocalStorage/SessionStorage. Vai trò được lấy từ MySQL; URL `next` và role gửi từ trình duyệt không quyết định trang đích. Admin đến `frontend/admin/dashboard.html`, customer đến `frontend/customer/courts.html`.
+Đăng nhập dùng PHP Session với cookie HttpOnly, SameSite=Lax và Secure khi HTTPS. Mật khẩu không được lưu trong LocalStorage/SessionStorage. Vai trò được lấy từ MySQL; URL `next` và role gửi từ trình duyệt không quyết định trang đích. Admin đến `frontend/admin/dashboard.html`, staff đến `frontend/staff/dashboard.html`, customer đến `frontend/customer/courts.html`.
 
 Checkbox ghi nhớ đăng nhập dài hạn được vô hiệu hóa; khu vực tài khoản mẫu đã bỏ. Các nút đăng xuất ở admin/staff/customer dùng một API PHP Session: xác nhận, hủy Session/cookie, xóa xác thực cũ trong Storage rồi chuyển về login. Chọn Quay lại giữ nguyên phiên. Trang trở lại bằng Back được kiểm tra phiên trước khi hiển thị lại. Khôi phục/đổi mật khẩu và backend sân/đặt sân/thanh toán chưa được triển khai.
 
@@ -71,7 +71,7 @@ badminton-management/
 
 ## Chức năng đã triển khai
 
-**Dùng chung:** đăng nhập admin/customer bằng MySQL, đăng xuất chung cho admin/staff/customer, ẩn/hiện mật khẩu, đăng ký khách hàng, kiểm tra biểu mẫu, quên mật khẩu mô phỏng, đổi mật khẩu mẫu, chỉnh sửa hồ sơ và ảnh. Menu, modal xác nhận, toast, loading/error/empty state, tìm kiếm, lọc, sắp xếp và phân trang.
+**Dùng chung:** đăng nhập admin/staff/customer bằng MySQL, đăng xuất chung cho admin/staff/customer, ẩn/hiện mật khẩu, đăng ký khách hàng, kiểm tra biểu mẫu, quên mật khẩu mô phỏng, đổi mật khẩu mẫu, chỉnh sửa hồ sơ và ảnh. Menu, modal xác nhận, toast, loading/error/empty state, tìm kiếm, lọc, sắp xếp và phân trang.
 
 **Admin:** dashboard từ dữ liệu thật trong kho mẫu; quản lý sân, quy tắc giá theo sân/ngày/giờ, khách hàng, nhân viên, dịch vụ/tồn kho, khuyến mãi. Quản lý đặt sân, xem lịch Timeline 06:00–23:00, chuyển ngày, tạo đơn từ ô trống, xem/sửa/hủy/xác nhận đơn. Hóa đơn, in hóa đơn bằng CSS Print, thanh toán tiền mặt/chuyển khoản mô phỏng. Báo cáo theo khoảng ngày, nhóm ngày/tháng/năm, doanh thu sân/dịch vụ, công suất, tỷ lệ hủy, khách hàng/dịch vụ/khung giờ nổi bật, xuất CSV UTF-8. Cài đặt tên, logo, liên hệ, giờ mở cửa, chính sách và thông tin thanh toán.
 
@@ -130,4 +130,17 @@ Ngoài backend đăng ký/đăng nhập/đăng xuất đã hoàn thành, chưa t
 
 POST **http://localhost:9000/badminton-management/backend/api/logout.php**, header **X-Requested-With: XMLHttpRequest**, không cần body. Frontend tự gửi cookie cùng origin. API kiểm tra nguồn khi có Origin/Referer/Sec-Fetch-Site; không cần PDO/MySQL. GET trả 405, nguồn không hợp lệ trả 403, lỗi hệ thống trả 500.
 
-Xem [postman/LOGOUT_TESTS.md](postman/LOGOUT_TESTS.md). Collection đăng nhập hiện có đã được bổ sung thành 23 request để kiểm tra cả logout và phiên sau khi hủy. Đăng nhập vẫn chỉ hỗ trợ admin/customer theo ENUM hiện có; logout không phụ thuộc role nên hủy được cả PHP Session staff nếu có, không cần thay đổi MySQL.
+Xem [postman/LOGOUT_TESTS.md](postman/LOGOUT_TESTS.md). Collection đăng nhập hiện có đã được bổ sung thành 23 request để kiểm tra cả logout và phiên sau khi hủy. CSDL hiện có ENUM admin/customer/staff. Đăng nhập đã hỗ trợ cả ba vai trò và staff được chuyển tới dashboard nhân viên. Logout tiếp tục dùng chung API, không phụ thuộc role. Không thay đổi MySQL.
+
+## Bổ sung đăng nhập staff — 01/12/2026
+
+- Đã rà soát các tệp mã nguồn và cấu trúc hiện tại. Tài khoản staff được người dùng chỉ định đã tồn tại (ID 65), role=staff, status=active; mật khẩu cung cấp khớp hash. Không tạo hoặc cập nhật tài khoản, không hardcode email/mật khẩu trong PHP/JavaScript.
+- Sửa ba điểm: thêm staff vào bản đồ đích của backend/api/login.php (đăng nhập và đọc Session), cho phép role staff trong frontend/assets/js/api.js, thêm trang đích staff ở frontend/assets/js/auth.js.
+- Trang đích: http://localhost:9000/badminton-management/frontend/staff/dashboard.html. Vai trò vẫn lấy từ MySQL; role/URL gửi từ client không nâng quyền.
+- Các thay đổi còn lại ở mã nguồn chỉ là phiên bản import/module để trình duyệt tải bản hỗ trợ ba vai trò; CSS và thiết kế giữ nguyên.
+- **12/12 kiểm tra HTTP thực tế đạt:** đăng nhập staff, giữ phiên, bỏ qua role/URL giả, trang staff HTTP 200, logout staff, customer hồi quy và đăng ký trùng.
+- **15/15 nhóm JavaScript đạt**, gồm điều hướng đúng admin/staff/customer, xử lý lỗi, không tin LocalStorage, logout và hồi quy đăng ký.
+- **16/16 tình huống backend biệt lập đạt:** ba vai trò hợp lệ, role lạ bị chặn, inactive/blocked, Session và lỗi hệ thống. Không tạo admin hoặc sửa trạng thái tài khoản thật.
+- **Trình duyệt thực tế đạt:** đăng nhập tài khoản staff được chỉ định, hiển thị dashboard và menu nhân viên; tải lại vẫn giữ phiên; truy cập dashboard admin được đưa về dashboard staff; đăng xuất về login; Back sau logout không vào được trang staff. Không quan sát lỗi/cảnh báo console.
+- Cấu trúc MySQL và dấu vân tay của toàn bộ **23** tài khoản trước/sau khớp hoàn toàn. API đăng ký, logout, file PDO và CSS giữ nguyên.
+- Postman vẫn 23 request, đã bổ sung staff vào kiểm tra đường dẫn chuyển hướng. Khi thử staff, đặt expected_role=staff. Không đưa mật khẩu vào mã nguồn hoặc tài liệu.

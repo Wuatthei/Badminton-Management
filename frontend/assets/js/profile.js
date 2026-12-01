@@ -1,5 +1,5 @@
-import { request } from './api.js';
-import { $, esc, avatar, heading, formError, toast, readImage, icon } from './common.js';
+import { request } from './api.js?v=staff-20261201';
+import { $, esc, avatar, heading, formError, toast, readImage, icon } from './common.js?v=staff-20261201';
 
 export function renderProfile(data, customer = false) {
   const user = data.user;

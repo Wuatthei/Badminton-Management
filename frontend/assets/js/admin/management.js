@@ -1,6 +1,6 @@
-import { request } from '../api.js';
+import { request } from '../api.js?v=staff-20261201';
 import { BOOKING_STATUS, STATUS_LABELS, CONFIG } from '../config.js';
-import { $, $$, esc, icon, modal, options, money, formatDate, formatTime, badge, personName, courtName, localDate, formError, toast, confirmDialog, heading, empty, imageSource, readImage, avatar } from '../common.js';
+import { $, $$, esc, icon, modal, options, money, formatDate, formatTime, badge, personName, courtName, localDate, formError, toast, confirmDialog, heading, empty, imageSource, readImage, avatar } from '../common.js?v=staff-20261201';
 import { openBookingForm, openBookingDetails, openInvoice } from './booking-actions.js';
 
 const field = (key, label, type = 'text', extra = {}) => ({ key, label, type, ...extra });

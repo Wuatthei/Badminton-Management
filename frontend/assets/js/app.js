@@ -1,5 +1,5 @@
-import { request } from './api.js?v=logout-20261201';
-import { $, $$, guard, renderAdminShell, renderCustomerShell, errorState, toast, esc, icon, AUTH_EVENT_KEY } from './common.js?v=logout-20261201';
+import { request } from './api.js?v=staff-20261201';
+import { $, $$, guard, renderAdminShell, renderCustomerShell, errorState, toast, esc, icon, AUTH_EVENT_KEY } from './common.js?v=staff-20261201';
 import { CONFIG } from './config.js';
 
 async function boot() {

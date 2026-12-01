@@ -119,12 +119,24 @@ Trong các kiểm tra sau di chuyển, không quan sát thấy lỗi đường d
 | Trình duyệt customer | Mở modal, hủy, tải lại vẫn giữ phiên; xác nhận logout về login.html; bấm Back về trang cần đăng nhập bị chuyển lại login. Không quan sát lỗi/cảnh báo console. |
 | MySQL | Cấu trúc, số dòng và dấu vân tay toàn bộ **23** tài khoản trước/sau khớp hoàn toàn. Không INSERT/UPDATE/DELETE tài khoản trong lần này. |
 | Đăng ký/đăng nhập | PHP và file cấu hình giữ nguyên; login thật vẫn 200, register kiểm tra trùng 409/dữ liệu sai 400. Không thêm chức năng khác. |
-| Cú pháp/đường dẫn | PHP lint, JavaScript syntax check, endpoint và git diff --check được kiểm tra. CSS không đổi. |
+| Cú pháp/đường dẫn | PHP lint, mọi JavaScript syntax check và git diff --check đạt. Cả 32 trang dùng app.js trả HTTP 200 với module mới; 23 script Postman hợp lệ. CSS không đổi. |
 
 ## Giới hạn
 
-- Database/đăng nhập hiện có chỉ hỗ trợ admin/customer theo yêu cầu trước. Logout không kiểm tra role nên hỗ trợ cả staff Session; không thêm staff vào ENUM hoặc sửa login. Admin/staff được kiểm thử backend qua Session fixture và frontend qua kiểm thử mã dùng chung, chưa đăng nhập/đăng xuất admin hoặc staff trên trình duyệt thật trong lần này.
+- CSDL hiện có ENUM admin/customer/staff và được giữ nguyên. Tại thời điểm kiểm thử logout trước đây, login.php chỉ cho phép admin/customer; phần bổ sung staff bên dưới ghi nhận việc khắc phục giới hạn này. Logout không kiểm tra role nên hủy được cả staff Session; nhiệm vụ này không mở rộng đăng nhập hoặc sửa ENUM. Admin/staff được kiểm thử backend qua Session fixture và frontend qua kiểm thử mã dùng chung, chưa đăng nhập/đăng xuất admin hoặc staff trên trình duyệt thật trong lần này.
 - Các API nghiệp vụ xác thực khác chưa được triển khai; kiểm chứng phiên đã hủy dựa vào login.php action=session, file Session bị xóa và phát lại cookie cũ bị từ chối danh tính.
 - Các lỗi mạng/Storage và nhánh Back/Forward cache được kiểm thử thêm bằng mô phỏng JavaScript; Back thực tế trên trình duyệt cũng đã thử thành công. Chưa kiểm thử mọi trình duyệt hoặc HTTPS Apache thật.
 - Không có lỗi logout còn quan sát được trong phạm vi kiểm thử đã thực hiện. Nếu tab đã mở mã cũ, Ctrl+F5 để nạp phiên bản module mới.
 
+## Bổ sung đăng nhập staff — 01/12/2026
+
+- Đã rà soát các tệp mã nguồn và cấu trúc hiện tại. Tài khoản staff được người dùng chỉ định đã tồn tại (ID 65), role=staff, status=active; mật khẩu cung cấp khớp hash. Không tạo hoặc cập nhật tài khoản, không hardcode email/mật khẩu trong PHP/JavaScript.
+- Sửa ba điểm: thêm staff vào bản đồ đích của backend/api/login.php (đăng nhập và đọc Session), cho phép role staff trong frontend/assets/js/api.js, thêm trang đích staff ở frontend/assets/js/auth.js.
+- Trang đích: http://localhost:9000/badminton-management/frontend/staff/dashboard.html. Vai trò vẫn lấy từ MySQL; role/URL gửi từ client không nâng quyền.
+- Các thay đổi còn lại ở mã nguồn chỉ là phiên bản import/module để trình duyệt tải bản hỗ trợ ba vai trò; CSS và thiết kế giữ nguyên.
+- **12/12 kiểm tra HTTP thực tế đạt:** đăng nhập staff, giữ phiên, bỏ qua role/URL giả, trang staff HTTP 200, logout staff, customer hồi quy và đăng ký trùng.
+- **15/15 nhóm JavaScript đạt**, gồm điều hướng đúng admin/staff/customer, xử lý lỗi, không tin LocalStorage, logout và hồi quy đăng ký.
+- **16/16 tình huống backend biệt lập đạt:** ba vai trò hợp lệ, role lạ bị chặn, inactive/blocked, Session và lỗi hệ thống. Không tạo admin hoặc sửa trạng thái tài khoản thật.
+- **Trình duyệt thực tế đạt:** đăng nhập tài khoản staff được chỉ định, hiển thị dashboard và menu nhân viên; tải lại vẫn giữ phiên; truy cập dashboard admin được đưa về dashboard staff; đăng xuất về login; Back sau logout không vào được trang staff. Không quan sát lỗi/cảnh báo console.
+- Cấu trúc MySQL và dấu vân tay của toàn bộ **23** tài khoản trước/sau khớp hoàn toàn. API đăng ký, logout, file PDO và CSS giữ nguyên.
+- Postman vẫn 23 request, đã bổ sung staff vào kiểm tra đường dẫn chuyển hướng. Khi thử staff, đặt expected_role=staff. Không đưa mật khẩu vào mã nguồn hoặc tài liệu.

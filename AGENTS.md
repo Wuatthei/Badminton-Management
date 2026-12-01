@@ -12,7 +12,7 @@ Các quy định sau áp dụng từ bây giờ cho mọi nhiệm vụ phát tri
 - Endpoint đăng ký: `http://localhost:9000/badminton-management/backend/api/register.php`.
 - API đăng nhập duy nhất là `backend/api/login.php`, dùng chung `backend/config/database.php`.
 - Đăng nhập xác thực email/mật khẩu trong MySQL bằng PDO/password_verify và quản lý bằng PHP Session. Không xác thực bằng tài khoản mẫu hoặc role trong LocalStorage.
-- Đăng nhập chỉ hỗ trợ hai vai trò admin/customer hiện có trong database; không tự tạo admin, thêm staff hoặc sửa cấu trúc bảng.
+- Đăng nhập hỗ trợ admin/staff/customer theo role thực tế trong MySQL. Staff chuyển tới frontend/staff/dashboard.html; không hardcode email/mật khẩu, không cho client chọn quyền và không sửa tài khoản hoặc ENUM để điều hướng.
 - PHP Session dùng cookie HttpOnly, SameSite=Lax, Secure khi thực sự chạy HTTPS; tạo lại Session ID sau đăng nhập thành công.
 - API đăng xuất duy nhất là `backend/api/logout.php`, POST, dùng chung cơ chế PHP Session. Không ràng buộc role khi hủy phiên: admin/staff/customer dùng cùng API, không mở rộng ENUM hay thay đổi đăng nhập.
 - Logout không truy vấn MySQL hoặc nạp cấu hình PDO; phải xóa toàn bộ Session, hủy phiên và làm hết hạn cookie với đúng path/thuộc tính.

@@ -1,5 +1,5 @@
-import { request } from '../api.js';
-import { $, $$, esc, icon, link, money, formatDate, imageSource, options, heading, localDate, shiftDate, formError, toast, empty, courtName } from '../common.js';
+import { request } from '../api.js?v=staff-20261201';
+import { $, $$, esc, icon, link, money, formatDate, imageSource, options, heading, localDate, shiftDate, formError, toast, empty, courtName } from '../common.js?v=staff-20261201';
 import { hours, serviceInputs, getServiceValues } from '../admin/booking-actions.js';
 
 export function renderBooking(data) {
