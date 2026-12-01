@@ -1,0 +1,39 @@
+.staff-note {
+  margin-bottom:24px
+}
+.workflow-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px
+}
+.workflow-card {
+  padding:22px
+}
+.workflow-card .workflow-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px
+}
+.workflow-card h3 {
+  font-size:1.3rem;
+  margin-bottom:4px
+}
+.workflow-card .workflow-customer {
+  color:var(--muted);
+  font-size:.875rem;
+  margin-bottom:20px
+}
+.workflow-card .detail-grid {
+  gap:12px
+}
+.workflow-card .modal-actions {
+  justify-content:flex-start;
+  margin-top:20px
+}
+.workflow-card .modal-actions .button {
+  flex:1
+}
+.workflow-empty {
+  grid-column:1/-1
+}

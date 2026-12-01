@@ -1,0 +1,23 @@
+:root {
+  --green-dark:#15803d;
+  --green:#22c55e;
+  --green-light:#dcfce7;
+  --forest:#103e2d;
+  --bg:#f8fafc;
+  --white:#fff;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:#e7eced;
+  --warning:#f59e0b;
+  --error:#ef4444;
+  --radius:14px;
+  --radius-sm:8px;
+  --shadow:0 4px 24px #173e2c06;
+  --sidebar:254px;
+  --header:82px;
+  --space:24px;
+  --font:'Segoe UI',Arial,sans-serif;
+  --text-sm:.875rem;
+  --text-base:1rem;
+  --text-lg:1.125rem
+}

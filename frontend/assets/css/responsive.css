@@ -1,0 +1,1080 @@
+@media(min-width:1600px) {
+  .admin-content {
+    padding:38px 44px
+  }
+  .admin-header {
+    padding-inline:44px
+  }
+}
+@media(max-width:1250px) {
+  :root {
+    --sidebar:226px
+  }
+  .admin-content {
+    padding:28px 24px
+  }
+  .admin-header {
+    padding:0 24px
+  }
+  .global-search {
+    width:200px
+  }
+  .header-end {
+    gap:14px
+  }
+  .account-copy {
+    display:none
+  }
+  .stat-grid {
+    gap:14px
+  }
+  .stat-card {
+    padding:18px
+  }
+  .stat-value {
+    font-size:1.6rem
+  }
+  .hero h1 {
+    font-size:3.6rem
+  }
+  .hero-art {
+    min-height:360px
+  }
+  .public-nav {
+    gap:22px
+  }
+  .site-nav {
+    gap:20px
+  }
+  .public-actions {
+    gap:14px
+  }
+  .public-actions .account-copy {
+    display:none
+  }
+  .workflow-grid {
+    grid-template-columns:1fr 1fr
+  }
+  .public-nav {
+    font-size:.8125rem
+  }
+  .chart-grid,.dashboard-lower {
+    grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr)
+  }
+  .booking-layout {
+    grid-template-columns:1fr 300px
+  }
+  .auth-story {
+    padding:40px 36px
+  }
+  .auth-story h1 {
+    font-size:2.8rem
+  }
+  .auth-panel {
+    padding:30px 35px
+  }
+  .price-layout {
+    gap:40px
+  }
+}
+@media(max-width:1000px) {
+  :root {
+    --sidebar:220px
+  }
+  .global-search {
+    display:none
+  }
+  .admin-header {
+    height:72px
+  }
+  .admin-content {
+    padding:25px 22px
+  }
+  .stat-grid {
+    grid-template-columns:1fr 1fr
+  }
+  .chart-grid,.dashboard-lower {
+    grid-template-columns:1fr
+  }
+  .donut-panel .donut-wrap {
+    margin:10px auto 20px
+  }
+  .donut-panel .utilization-list {
+    max-width:330px;
+    margin:auto
+  }
+  .court-status-grid {
+    grid-template-columns:repeat(4,1fr)
+  }
+  .small-stats {
+    grid-template-columns:repeat(2,1fr)
+  }
+  .page-heading {
+    align-items:flex-start
+  }
+  .heading-actions {
+    flex-wrap:wrap;
+    justify-content:flex-end
+  }
+  .page-heading h1 {
+    font-size:1.75rem
+  }
+  .profile-grid {
+    grid-template-columns:240px 1fr
+  }
+  .two-col {
+    grid-template-columns:1fr
+  }
+  .container {
+    width:calc(100% - 44px)
+  }
+  .hero-inner {
+    gap:25px
+  }
+  .hero {
+    padding:48px 0
+  }
+  .hero h1 {
+    font-size:3.1rem
+  }
+  .hero-art {
+    min-height:320px
+  }
+  .hero-copy>p {
+    font-size:.875rem
+  }
+  .court-grid {
+    gap:18px
+  }
+  .court-card-actions {
+    flex-direction:column
+  }
+  .court-card-bottom {
+    align-items:center
+  }
+  .benefit-inner {
+    gap:15px
+  }
+  .benefit-item {
+    gap:8px
+  }
+  .service-grid {
+    grid-template-columns:1fr 1fr
+  }
+  .site-nav>.brand {
+    font-size:1.5rem
+  }
+  .site-nav .brand small {
+    font-size:.43rem
+  }
+  .site-nav .brand-mark {
+    width:33px;
+    height:36px
+  }
+  .public-nav {
+    gap:17px;
+    font-size:.75rem
+  }
+  .public-actions {
+    gap:10px
+  }
+  .public-actions>.button {
+    padding:8px 11px
+  }
+  .login-link {
+    font-size:.75rem
+  }
+  .court-detail-layout {
+    grid-template-columns:1fr 280px;
+    gap:25px
+  }
+  .amenities {
+    grid-template-columns:1fr 1fr
+  }
+  .booking-layout {
+    grid-template-columns:1fr 280px;
+    gap:20px
+  }
+  .booking-summary {
+    padding:20px
+  }
+  .footer-grid {
+    gap:30px
+  }
+  .auth-story-content>img {
+    height:220px
+  }
+  .auth-story h1 {
+    font-size:2.4rem
+  }
+  .auth-story .overline {
+    font-size:.55rem
+  }
+  .auth-form-wrap>h2 {
+    font-size:1.8rem
+  }
+}
+@media(max-width:760px) {
+  .sidebar {
+    transform:translateX(-100%);
+    width:254px
+  }
+  .admin-main {
+    margin-left:0;
+    width:100%
+  }
+  .sidebar-collapsed .sidebar {
+    transform:translateX(0)
+  }
+  .sidebar-collapsed .sidebar-shade {
+    display:block;
+    position:fixed;
+    inset:0;
+    background:#142d2355;
+    z-index:70
+  }
+  .admin-header {
+    padding:0 18px;
+    height:67px
+  }
+  .header-start {
+    gap:12px
+  }
+  .header-end {
+    gap:10px
+  }
+  .breadcrumb {
+    font-size:.75rem;
+    gap:7px
+  }
+  .breadcrumb>span,.breadcrumb>.icon {
+    display:none
+  }
+  .header-divider {
+    display:none
+  }
+  .header-end .avatar {
+    width:33px;
+    height:33px
+  }
+  .admin-content {
+    padding:25px 18px
+  }
+  .page-heading {
+    display:block;
+    margin-bottom:22px
+  }
+  .heading-actions {
+    margin-top:18px;
+    justify-content:flex-start
+  }
+  .page-heading h1 {
+    font-size:1.65rem
+  }
+  .page-heading p {
+    font-size:.8125rem
+  }
+  .page-heading .eyebrow {
+    font-size:.55rem
+  }
+  .stat-grid {
+    gap:12px
+  }
+  .stat-card {
+    padding:16px
+  }
+  .stat-top>span {
+    font-size:.6875rem
+  }
+  .stat-symbol {
+    width:30px;
+    height:30px
+  }
+  .stat-symbol .icon {
+    width:18px;
+    height:18px
+  }
+  .stat-value {
+    font-size:1.5rem
+  }
+  .stat-bottom {
+    font-size:.6rem;
+    flex-wrap:wrap
+  }
+  .chart-grid,.dashboard-lower {
+    gap:18px;
+    margin-top:18px
+  }
+  .panel {
+    padding:20px
+  }
+  .table-panel {
+    padding:0
+  }
+  .panel-heading h2 {
+    font-size:1.05rem
+  }
+  .panel-heading a {
+    font-size:.75rem
+  }
+  .panel-heading>span {
+    font-size:.6875rem
+  }
+  .chart-summary strong {
+    font-size:1.4rem
+  }
+  .court-status-grid {
+    grid-template-columns:1fr 1fr
+  }
+  .small-stats {
+    gap:12px;
+    margin:18px 0
+  }
+  .small-stats>div {
+    padding:13px
+  }
+  .small-stats strong {
+    font-size:1.1rem
+  }
+  .small-stats small {
+    font-size:.65rem
+  }
+  .table-toolbar {
+    padding:16px;
+    display:block
+  }
+  .table-filters {
+    gap:8px;
+    margin-top:10px
+  }
+  .table-filters select,.table-filters input[type=date] {
+    min-width:130px;
+    flex:1
+  }
+  .search-input {
+    min-width:0;
+    width:100%
+  }
+  .table-pagination {
+    padding:15px 16px;
+    font-size:.6875rem
+  }
+  .pagination-buttons {
+    gap:3px
+  }
+  .page-button {
+    min-width:28px;
+    height:28px;
+    font-size:.6875rem
+  }
+  .table-panel>.panel-heading {
+    padding:20px 16px 0
+  }
+  .admin-footer {
+    padding:0 18px 20px;
+    font-size:.55rem;
+    display:block
+  }
+  .admin-footer>span:last-child {
+    display:none
+  }
+  .profile-grid {
+    grid-template-columns:1fr
+  }
+  .profile-summary {
+    padding:24px
+  }
+  .profile-summary .avatar {
+    width:80px;
+    height:80px;
+    font-size:1.5rem
+  }
+  .form-grid {
+    gap:16px
+  }
+  .modal-heading {
+    padding:18px 20px
+  }
+  .modal-heading h2 {
+    font-size:1.15rem
+  }
+  .modal-content {
+    padding:20px
+  }
+  .detail-grid {
+    gap:16px
+  }
+  .modal-actions .button {
+    font-size:.8125rem
+  }
+  .workflow-grid {
+    grid-template-columns:1fr
+  }
+  .date-navigation {
+    flex-wrap:wrap
+  }
+  .timeline-toolbar {
+    gap:15px
+  }
+  .calendar-legend {
+    font-size:.65rem;
+    gap:10px
+  }
+  .report-toolbar {
+    gap:10px
+  }
+  .report-toolbar label {
+    flex:1
+  }
+  .report-toolbar input,.report-toolbar select {
+    min-width:120px;
+    width:100%!important
+  }
+  .report-toolbar .button {
+    width:100%
+  }
+  .bar-row {
+    grid-template-columns:55px 1fr 80px;
+    gap:10px;
+    font-size:.75rem
+  }
+  .container {
+    width:calc(100% - 36px)
+  }
+  .site-header {
+    height:72px
+  }
+  .site-nav {
+    gap:12px
+  }
+  .site-nav>.brand {
+    font-size:1.6rem
+  }
+  .mobile-nav-toggle {
+    display:inline-flex;
+    margin-left:auto
+  }
+  .public-nav {
+    display:none;
+    position:absolute;
+    left:0;
+    right:0;
+    top:72px;
+    height:auto;
+    background:white;
+    border-bottom:1px solid var(--border);
+    padding:14px 18px;
+    box-shadow:0 10px 20px #143a2110
+  }
+  .public-nav-open .public-nav {
+    display:grid;
+    gap:0
+  }
+  .public-nav>a {
+    padding:12px 8px;
+    font-size:.875rem
+  }
+  .public-nav>a.active::after {
+    display:none
+  }
+  .public-actions>.button {
+    display:none
+  }
+  .public-actions {
+    gap:0
+  }
+  .login-link {
+    font-size:.75rem
+  }
+  .public-actions .avatar {
+    width:33px;
+    height:33px
+  }
+  .hero {
+    padding:38px 0 45px
+  }
+  .hero-inner {
+    grid-template-columns:1fr;
+    gap:32px
+  }
+  .hero h1 {
+    font-size:3.3rem;
+    max-width:500px
+  }
+  .hero-copy>p {
+    margin:20px 0 24px;
+    max-width:460px
+  }
+  .hero-label {
+    font-size:.55rem;
+    margin-bottom:20px
+  }
+  .hero-social {
+    margin-top:25px
+  }
+  .hero-art {
+    min-height:300px;
+    max-width:570px;
+    width:100%;
+    padding:25px 40px
+  }
+  .hero-art>img {
+    max-height:330px
+  }
+  .hero-float {
+    right:-3px;
+    bottom:18px
+  }
+  .benefit-inner {
+    grid-template-columns:1fr 1fr;
+    padding:23px 0;
+    gap:20px 13px
+  }
+  .benefit-item strong {
+    font-size:.75rem
+  }
+  .benefit-item span {
+    font-size:.625rem
+  }
+  .benefit-item>.icon {
+    width:30px;
+    height:30px
+  }
+  .site-section {
+    padding:45px 0
+  }
+  .section-heading {
+    margin-bottom:25px;
+    align-items:start
+  }
+  .section-heading h2 {
+    font-size:1.65rem
+  }
+  .section-heading p {
+    font-size:.8125rem
+  }
+  .section-heading>a {
+    font-size:.75rem;
+    white-space:nowrap
+  }
+  .court-grid {
+    grid-template-columns:1fr 1fr;
+    gap:16px
+  }
+  .court-card-body {
+    padding:15px
+  }
+  .court-card-title h3 {
+    font-size:1rem
+  }
+  .court-card-title>span {
+    font-size:.6rem
+  }
+  .court-card-body>p {
+    font-size:.75rem;
+    margin:8px 0 14px
+  }
+  .court-card-bottom {
+    display:block
+  }
+  .court-card-actions {
+    flex-direction:row;
+    margin-top:12px
+  }
+  .court-card-actions .button {
+    flex:1;
+    font-size:.6875rem;
+    padding:7px
+  }
+  .court-card-bottom .price {
+    font-size:.9375rem
+  }
+  .price-layout {
+    grid-template-columns:1fr;
+    gap:25px
+  }
+  .price-intro h2 {
+    font-size:1.8rem
+  }
+  .price-intro p {
+    margin:14px 0 20px
+  }
+  .price-table {
+    padding:8px 20px
+  }
+  .service-grid {
+    gap:14px
+  }
+  .service-card {
+    padding:16px;
+    gap:12px
+  }
+  .service-card img {
+    width:50px;
+    height:50px
+  }
+  .service-card h3 {
+    font-size:.8125rem
+  }
+  .service-card p {
+    font-size:.65rem
+  }
+  .service-card strong {
+    font-size:.75rem
+  }
+  .how-grid {
+    gap:20px
+  }
+  .how-step h3 {
+    font-size:.875rem
+  }
+  .how-step p {
+    font-size:.75rem
+  }
+  .how-step>.icon {
+    width:45px;
+    height:45px;
+    padding:12px
+  }
+  .cta-banner {
+    padding:30px;
+    display:block;
+    margin-bottom:45px
+  }
+  .cta-banner h2 {
+    font-size:1.6rem
+  }
+  .cta-banner p {
+    font-size:.8125rem
+  }
+  .cta-banner>.button {
+    margin-top:24px
+  }
+  .footer-grid {
+    grid-template-columns:1fr 1fr;
+    gap:30px 20px;
+    padding-bottom:30px
+  }
+  .footer-grid>div:first-child {
+    grid-column:1/-1
+  }
+  .footer-grid .brand {
+    font-size:1.7rem
+  }
+  .site-footer {
+    padding-top:35px
+  }
+  .footer-grid p {
+    font-size:.75rem;
+    margin:14px 0
+  }
+  .footer-grid a:not(.brand) {
+    font-size:.75rem
+  }
+  .footer-grid>div>strong {
+    font-size:.75rem;
+    margin-bottom:15px
+  }
+  .footer-bottom {
+    font-size:.6rem;
+    gap:15px
+  }
+  .customer-page {
+    padding-top:30px;
+    padding-bottom:45px
+  }
+  .customer-page .page-heading h1 {
+    font-size:1.8rem
+  }
+  .public-filter {
+    padding:14px;
+    flex-wrap:wrap
+  }
+  .public-filter .search-input {
+    flex-basis:100%
+  }
+  .public-filter select {
+    flex:1;
+    width:130px
+  }
+  .detail-hero {
+    grid-template-columns:1fr
+  }
+  .detail-hero>img {
+    max-height:300px
+  }
+  .detail-hero>div {
+    grid-template-columns:1fr 1fr
+  }
+  .detail-hero>div>img {
+    max-height:150px
+  }
+  .court-detail-layout {
+    grid-template-columns:1fr;
+    gap:25px
+  }
+  .booking-aside {
+    position:static;
+    order:-1
+  }
+  .availability {
+    grid-template-columns:repeat(5,1fr)
+  }
+  .booking-layout {
+    grid-template-columns:1fr
+  }
+  .booking-summary {
+    position:static;
+    grid-row:1
+  }
+  .booking-summary>img {
+    display:none
+  }
+  .booking-summary .summary-meta {
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px
+  }
+  .booking-summary .hint {
+    margin-top:12px
+  }
+  .booking-summary .summary-line {
+    margin:7px 0
+  }
+  .booking-summary .summary-line.total {
+    padding-top:12px;
+    margin-top:12px
+  }
+  .booking-progress {
+    margin-bottom:22px
+  }
+  .booking-step {
+    font-size:.55rem;
+    gap:5px
+  }
+  .booking-step>span {
+    width:29px;
+    height:29px;
+    font-size:.6875rem
+  }
+  .booking-step::before {
+    top:15px
+  }
+  .booking-stage h2 {
+    font-size:1.2rem
+  }
+  .booking-stage>.muted {
+    font-size:.8125rem
+  }
+  .history-card {
+    grid-template-columns:100px 1fr;
+    gap:16px;
+    padding:16px
+  }
+  .history-card>img {
+    height:90px
+  }
+  .history-actions {
+    grid-column:1/-1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-top:1px solid var(--border);
+    padding-top:14px
+  }
+  .history-info h3 {
+    font-size:1rem
+  }
+  .history-info>p {
+    font-size:.75rem
+  }
+  .contact-grid {
+    grid-template-columns:1fr;
+    gap:25px
+  }
+  .facility-section {
+    grid-template-columns:1fr;
+    gap:28px
+  }
+  .facility-section h2 {
+    font-size:1.75rem
+  }
+  .auth-layout {
+    grid-template-columns:1fr
+  }
+  .auth-story {
+    display:none
+  }
+  .auth-panel {
+    padding:22px
+  }
+  .auth-form-wrap {
+    padding:35px 0
+  }
+  .auth-form-wrap>h2 {
+    font-size:1.8rem
+  }
+  .auth-form-wrap>.eyebrow {
+    font-size:.6rem
+  }
+  .auth-back {
+    font-size:.75rem
+  }
+  .invoice-brand {
+    gap:20px
+  }
+  .invoice-brand>.brand {
+    font-size:1.4rem
+  }
+  .invoice-brand h3 {
+    font-size:1.3rem
+  }
+}
+@media(max-width:420px) {
+  .hero h1 {
+    font-size:2.9rem
+  }
+  .hero-buttons>.button {
+    padding:12px 17px;
+    font-size:.8125rem
+  }
+  .hero-art {
+    min-height:260px;
+    padding:25px 10px
+  }
+  .hero-art-caption {
+    font-size:.5rem
+  }
+  .hero-art-badge {
+    font-size:.5rem;
+    right:20px
+  }
+  .court-grid {
+    grid-template-columns:1fr
+  }
+  .court-card-bottom {
+    display:flex
+  }
+  .court-card-actions {
+    margin:0
+  }
+  .service-grid {
+    grid-template-columns:1fr
+  }
+  .how-grid {
+    grid-template-columns:1fr;
+    gap:30px;
+    text-align:left
+  }
+  .how-step {
+    position:relative;
+    padding-left:65px
+  }
+  .how-step>.icon {
+    position:absolute;
+    left:0;
+    top:0;
+    margin:0
+  }
+  .how-step p {
+    margin:8px 0 0;
+    max-width:none
+  }
+  .section-heading {
+    display:block
+  }
+  .section-heading>a {
+    display:inline-block;
+    margin-top:16px
+  }
+  .footer-grid {
+    grid-template-columns:1fr
+  }
+  .footer-grid>div:first-child {
+    grid-column:auto
+  }
+  .form-grid {
+    grid-template-columns:1fr
+  }
+  .span-2 {
+    grid-column:auto
+  }
+  .detail-grid {
+    grid-template-columns:1fr 1fr
+  }
+  .availability {
+    grid-template-columns:repeat(4,1fr)
+  }
+  .booking-step {
+    font-size:.5rem
+  }
+  .booking-step>span {
+    width:25px;
+    height:25px
+  }
+  .booking-step::before {
+    top:12px
+  }
+  .court-choices {
+    grid-template-columns:1fr 1fr
+  }
+  .court-choice img {
+    height:80px
+  }
+  .court-choice>div {
+    padding:10px;
+    font-size:.8125rem
+  }
+  .court-choice small {
+    font-size:.625rem
+  }
+  .history-card {
+    grid-template-columns:80px 1fr;
+    gap:12px
+  }
+  .history-actions {
+    flex-wrap:wrap
+  }
+  .confirmation-wrap>h1 {
+    font-size:1.6rem
+  }
+  .notification-menu {
+    display:none
+  }
+  .page-heading h1 {
+    font-size:1.5rem
+  }
+  .stat-value {
+    font-size:1.35rem
+  }
+  .stat-top>span {
+    font-size:.625rem
+  }
+  .stat-symbol {
+    width:27px;
+    height:27px
+  }
+  .stat-bottom {
+    font-size:.55rem
+  }
+  .header-end {
+    gap:0
+  }
+  .panel {
+    padding:17px
+  }
+  .table-panel {
+    padding:0
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior:auto
+  }
+  *,*::before,*::after {
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important
+  }
+}
+.admin-content,.panel,.chart-grid>*,.dashboard-lower>*,.profile-forms,.profile-forms>* {
+  min-width:0
+}
+.booking-progress {
+  overflow-x:auto;
+  justify-content:flex-start;
+  padding-bottom:10px;
+  scroll-behavior:smooth;
+  scrollbar-width:thin
+}
+.booking-step {
+  font-size:.875rem;
+  min-width:100px;
+  flex:1
+}
+.booking-step>span {
+  width:34px;
+  height:34px;
+  font-size:.8125rem
+}
+.booking-step::before {
+  top:17px
+}
+.stat-top>span {
+  font-size:.875rem
+}
+.badge {
+  font-size:.875rem
+}
+.court-status-card>div:first-child {
+  flex-wrap:wrap;
+  gap:7px
+}
+.court-status-card .badge {
+  font-size:.875rem;
+  white-space:normal;
+  line-height:1.25
+}
+.court-status-card strong {
+  font-size:.875rem
+}
+.timeline-event strong,.timeline-event small {
+  font-size:.875rem
+}
+.timeline-hour {
+  font-size:.875rem
+}
+.timeline-event {
+  padding-inline:8px
+}
+.stat-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr))
+}
+@media(max-width:1000px) {
+  .chart-grid,.dashboard-lower {
+    grid-template-columns:minmax(0,1fr)
+  }
+  .stat-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+}
+@media(max-width:420px) {
+  .panel-heading {
+    flex-wrap:wrap;
+    align-items:flex-start
+  }
+  .chart-summary {
+    flex-wrap:wrap;
+    gap:7px
+  }
+  .stat-top {
+    align-items:flex-start;
+    gap:5px
+  }
+  .stat-top>span {
+    font-size:.8125rem
+  }
+  .stat-value {
+    font-size:1.3rem
+  }
+  .stat-symbol {
+    width:25px;
+    height:25px
+  }
+  .booking-step {
+    font-size:.875rem;
+    min-width:100px
+  }
+  .booking-step>span {
+    width:34px;
+    height:34px
+  }
+  .booking-step::before {
+    top:17px
+  }
+}
+@media(max-width:420px) {
+  .stat-card:first-child .stat-value {
+    font-size:1rem;
+    letter-spacing:-.04em
+  }
+}

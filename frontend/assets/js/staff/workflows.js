@@ -1,0 +1,14 @@
+import { request } from '../api.js';
+import { $, $$, heading, badge, esc, courtName, personName, formatDate, money, empty, toast, formError, confirmDialog } from '../common.js';
+import { openBookingDetails, openServices } from '../admin/booking-actions.js';
+
+export function renderWorkflow(data, page) {
+  const checkin = page === 'check-in';
+  const bookings = data.bookings.filter(item => item.status === (checkin ? 'confirmed' : 'in_use'));
+  const refresh = async () => renderWorkflow(await request('read'), page);
+  $('#page-content').innerHTML = `${heading(checkin ? 'Nhận sân' : 'Trả sân & dịch vụ', checkin ? 'Xác nhận khách đã đến và bắt đầu buổi chơi.' : 'Thêm dịch vụ phát sinh, kết thúc buổi chơi và lập hóa đơn.')}<div class="workflow-grid">${bookings.length ? bookings.map(item => `<article class="panel workflow-card"><div class="workflow-top"><strong class="table-id">#${item.id}</strong>${badge(item.status)}</div><h3>${esc(courtName(data, item.courtId))}</h3><p class="workflow-customer">${esc(personName(data, item.customerId))}</p><div class="detail-grid"><div><span>Ngày chơi</span><strong>${formatDate(item.date)}</strong></div><div><span>Khung giờ</span><strong>${item.start} – ${item.end}</strong></div><div><span>Tổng tiền hiện tại</span><strong>${money(item.total)}</strong></div><div><span>Thanh toán</span>${badge(item.paymentStatus)}</div></div><div class="modal-actions">${checkin ? `<button class="button secondary" data-detail="${item.id}">Chi tiết</button><button class="button" data-checkin="${item.id}">Nhận sân</button>` : `<button class="button secondary" data-services="${item.id}">Dịch vụ</button><button class="button" data-checkout="${item.id}">Trả sân</button>`}</div></article>`).join('') : `<div class="panel workflow-empty">${empty(checkin ? 'Chưa có đơn đã xác nhận cần nhận sân.' : 'Chưa có sân đang sử dụng cần trả sân.')}</div>`}</div>`;
+  $$('[data-detail]').forEach(button => { button.onclick = () => openBookingDetails(data, bookings.find(item => item.id === button.dataset.detail), refresh); });
+  $$('[data-services]').forEach(button => { button.onclick = () => openServices(data, bookings.find(item => item.id === button.dataset.services), refresh); });
+  $$('[data-checkin]').forEach(button => { button.onclick = async () => { try { await request('booking.transition', { id: button.dataset.checkin, status: 'in_use' }); await refresh(); toast('Đã nhận sân. Chúc khách có buổi chơi vui vẻ!'); } catch (error) { toast(error.message, 'error'); } }; });
+  $$('[data-checkout]').forEach(button => { button.onclick = () => confirmDialog('Xác nhận trả sân?', 'Hệ thống sẽ kết thúc đơn đặt sân và tự lập hóa đơn. Bạn có thể thanh toán từ mục Hóa đơn.', async () => { await request('booking.transition', { id: button.dataset.checkout, status: 'completed' }); await refresh(); toast('Đã trả sân và lập hóa đơn.'); }, 'Trả sân & lập hóa đơn'); });
+}
