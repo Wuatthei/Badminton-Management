@@ -1,5 +1,5 @@
 import { request } from './api.js?v=staff-20261201';
-import { $, $$, guard, renderAdminShell, renderCustomerShell, errorState, toast, esc, icon, AUTH_EVENT_KEY } from './common.js?v=staff-20261201';
+import { $, $$, guard, renderAdminShell, renderCustomerShell, errorState, toast, esc, icon, AUTH_EVENT_KEY } from './common.js?v=booking-auth-merge-1';
 import { CONFIG } from './config.js';
 
 async function boot() {
@@ -20,10 +20,15 @@ async function boot() {
     const protectedPages = ['booking', 'booking-confirmation', 'my-bookings', 'booking-detail', 'profile'];
     let user = await request('session');
     if (protectedPages.includes(page)) { user = await guard('customer'); if (!user) return; }
-    const data = await request('read');
     renderCustomerShell(user, page);
+    if (page === 'booking' || page === 'booking-confirmation') {
+      const module = await import('./customer/booking.js?v=booking-auth-merge-1');
+      if (page === 'booking') await module.renderBooking(user);
+      else await module.renderBookingConfirmation();
+      return;
+    }
+    const data = await request('read');
     if (page === 'profile') { const module = await import('./profile.js'); module.renderProfile(data, true); }
-    else if (page === 'booking') { const module = await import('./customer/booking.js'); module.renderBooking(data); }
     else { const module = await import('./customer/pages.js'); await module.renderCustomerPage(data, page); }
   }
   const data = await request('read');

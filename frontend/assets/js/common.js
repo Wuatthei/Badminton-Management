@@ -39,6 +39,7 @@ const paths = {
   edit: '<path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14v6ZM12 20h9"/>',
   trash: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   download: '<path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/>',
   print: '<path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7v-7Z"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
@@ -55,9 +56,10 @@ export function brand(settings = {}) {
   const name = settings.name && settings.name !== 'Smash Club' ? esc(settings.name) : 'smash<span class="brand-dot">.</span>';
   return `<a class="brand" href="${link('index.html')}" aria-label="${esc(settings.name || 'Smash Club')}, trang chủ"><span class="brand-mark">${mark}</span><span>${name}<small>CÂU LẠC BỘ CẦU LÔNG</small></span></a>`;
 }
-export function toast(message, type = 'success') {
-  let container = $('#toasts');
-  if (!container) { container = document.createElement('div'); container.id = 'toasts'; container.setAttribute('aria-live', 'polite'); document.body.append(container); }
+export function toast(message, type = 'success', root = document.body) {
+  const dialog = root !== document.body;
+  let container = $(dialog ? '.dialog-toasts' : '#toasts', root);
+  if (!container) { container = document.createElement('div'); if (dialog) container.className = 'dialog-toasts'; else container.id = 'toasts'; container.setAttribute('aria-live', 'polite'); root.append(container); }
   const item = document.createElement('div'); item.className = `toast ${type}`; item.textContent = message; container.append(item);
   setTimeout(() => item.remove(), 5000);
 }

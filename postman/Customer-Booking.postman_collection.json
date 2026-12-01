@@ -1,0 +1,692 @@
+{
+  "info": {
+    "name": "Smash Club – Customer Booking",
+    "description": "Dùng API PHP/MySQL. Giữ Cookie Jar để chạy cùng phiên. Chọn schema QA trước khi chạy các thao tác ghi.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Đăng nhập Customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{loginUrl}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{customerEmail}}\",\"password\":\"{{customerPassword}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Đăng nhập Customer thành công', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().data.role).to.eql('customer'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Danh mục và phiên đặt sân",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/catalog.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "catalog.php"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get('bookingDate')) {",
+              "  const day = new Date(Date.now() + 7 * 86400000);",
+              "  pm.environment.set('bookingDate', day.toISOString().slice(0,10));",
+              "}",
+              "if (!pm.environment.get('requestToken')) pm.environment.set('requestToken', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('success', () => pm.expect(pm.response.json().success).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lịch trống",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/availability.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "availability.php"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courtId\": \"{{courtId}}\",\n  \"date\": \"{{bookingDate}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get('bookingDate')) {",
+              "  const day = new Date(Date.now() + 7 * 86400000);",
+              "  pm.environment.set('bookingDate', day.toISOString().slice(0,10));",
+              "}",
+              "if (!pm.environment.get('requestToken')) pm.environment.set('requestToken', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('success', () => pm.expect(pm.response.json().success).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tạm tính",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/quote.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "quote.php"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courtId\": \"{{courtId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"start\": \"{{startHour}}\",\n  \"end\": \"{{endHour}}\",\n  \"services\": [],\n  \"promoCode\": \"\",\n  \"method\": \"cash\",\n  \"contactName\": \"Customer kiểm thử\",\n  \"contactPhone\": \"0900000011\",\n  \"note\": \"Postman booking\",\n  \"agreed\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get('bookingDate')) {",
+              "  const day = new Date(Date.now() + 7 * 86400000);",
+              "  pm.environment.set('bookingDate', day.toISOString().slice(0,10));",
+              "}",
+              "if (!pm.environment.get('requestToken')) pm.environment.set('requestToken', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('success', () => pm.expect(pm.response.json().success).to.eql(true));",
+              "if (pm.response.code === 200) pm.environment.set('quoteSignature', pm.response.json().data.signature);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tạo đơn",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/create.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "create.php"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courtId\": \"{{courtId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"start\": \"{{startHour}}\",\n  \"end\": \"{{endHour}}\",\n  \"services\": [],\n  \"promoCode\": \"\",\n  \"method\": \"cash\",\n  \"contactName\": \"Customer kiểm thử\",\n  \"contactPhone\": \"0900000011\",\n  \"note\": \"Postman booking\",\n  \"agreed\": true,\n  \"quoteSignature\": \"{{quoteSignature}}\",\n  \"requestToken\": \"{{requestToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get('bookingDate')) {",
+              "  const day = new Date(Date.now() + 7 * 86400000);",
+              "  pm.environment.set('bookingDate', day.toISOString().slice(0,10));",
+              "}",
+              "if (!pm.environment.get('requestToken')) pm.environment.set('requestToken', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('success', () => pm.expect(pm.response.json().success).to.eql(true));",
+              "if (pm.response.code === 200) pm.environment.set('bookingId', pm.response.json().data.id);",
+              "pm.test('Đơn chờ xác nhận và chưa thanh toán', () => {",
+              "  const booking = pm.response.json().data;",
+              "  pm.expect(booking.status).to.eql('pending');",
+              "  pm.expect(booking.paymentStatus).to.eql('unpaid');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gửi lại nguyên yêu cầu",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/create.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "create.php"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courtId\": \"{{courtId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"start\": \"{{startHour}}\",\n  \"end\": \"{{endHour}}\",\n  \"services\": [],\n  \"promoCode\": \"\",\n  \"method\": \"cash\",\n  \"contactName\": \"Customer kiểm thử\",\n  \"contactPhone\": \"0900000011\",\n  \"note\": \"Postman booking\",\n  \"agreed\": true,\n  \"quoteSignature\": \"{{quoteSignature}}\",\n  \"requestToken\": \"{{requestToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get('bookingDate')) {",
+              "  const day = new Date(Date.now() + 7 * 86400000);",
+              "  pm.environment.set('bookingDate', day.toISOString().slice(0,10));",
+              "}",
+              "if (!pm.environment.get('requestToken')) pm.environment.set('requestToken', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('success', () => pm.expect(pm.response.json().success).to.eql(true));",
+              "pm.test('Cùng ID', () => pm.expect(pm.response.json().data.id).to.eql(pm.environment.get('bookingId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dùng lại token với nội dung khác",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/create.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "create.php"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courtId\": \"{{courtId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"start\": \"{{startHour}}\",\n  \"end\": \"{{endHour}}\",\n  \"services\": [],\n  \"promoCode\": \"\",\n  \"method\": \"cash\",\n  \"contactName\": \"Customer kiểm thử\",\n  \"contactPhone\": \"0900000011\",\n  \"note\": \"Nội dung thay đổi\",\n  \"agreed\": true,\n  \"quoteSignature\": \"{{quoteSignature}}\",\n  \"requestToken\": \"{{requestToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get('bookingDate')) {",
+              "  const day = new Date(Date.now() + 7 * 86400000);",
+              "  pm.environment.set('bookingDate', day.toISOString().slice(0,10));",
+              "}",
+              "if (!pm.environment.get('requestToken')) pm.environment.set('requestToken', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('REQUEST_TOKEN_REUSED', () => pm.expect(pm.response.json().error_code).to.eql('REQUEST_TOKEN_REUSED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kiểm tra giờ đã được giữ",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/quote.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "quote.php"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courtId\": \"{{courtId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"start\": \"{{startHour}}\",\n  \"end\": \"{{endHour}}\",\n  \"services\": [],\n  \"promoCode\": \"\",\n  \"method\": \"cash\",\n  \"contactName\": \"Customer kiểm thử\",\n  \"contactPhone\": \"0900000011\",\n  \"note\": \"Postman booking\",\n  \"agreed\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get('bookingDate')) {",
+              "  const day = new Date(Date.now() + 7 * 86400000);",
+              "  pm.environment.set('bookingDate', day.toISOString().slice(0,10));",
+              "}",
+              "if (!pm.environment.get('requestToken')) pm.environment.set('requestToken', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('BOOKING_CONFLICT', () => pm.expect(pm.response.json().error_code).to.eql('BOOKING_CONFLICT'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gửi yêu cầu mới vào giờ đã giữ",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/create.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "create.php"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courtId\": \"{{courtId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"start\": \"{{startHour}}\",\n  \"end\": \"{{endHour}}\",\n  \"services\": [],\n  \"promoCode\": \"\",\n  \"method\": \"cash\",\n  \"contactName\": \"Customer kiểm thử\",\n  \"contactPhone\": \"0900000011\",\n  \"note\": \"Postman booking\",\n  \"agreed\": true,\n  \"quoteSignature\": \"{{quoteSignature}}\",\n  \"requestToken\": \"{{$guid}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get('bookingDate')) {",
+              "  const day = new Date(Date.now() + 7 * 86400000);",
+              "  pm.environment.set('bookingDate', day.toISOString().slice(0,10));",
+              "}",
+              "if (!pm.environment.get('requestToken')) pm.environment.set('requestToken', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('BOOKING_CONFLICT', () => pm.expect(pm.response.json().error_code).to.eql('BOOKING_CONFLICT'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đọc xác nhận, có thể gửi lại nhiều lần",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/confirmation.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "confirmation.php"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"{{bookingId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get('bookingDate')) {",
+              "  const day = new Date(Date.now() + 7 * 86400000);",
+              "  pm.environment.set('bookingDate', day.toISOString().slice(0,10));",
+              "}",
+              "if (!pm.environment.get('requestToken')) pm.environment.set('requestToken', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('success', () => pm.expect(pm.response.json().success).to.eql(true));",
+              "pm.test('Cùng ID', () => pm.expect(pm.response.json().data.id).to.eql(pm.environment.get('bookingId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "VietQR (đơn chuyển khoản)",
+      "description": "Dùng đơn chuyển khoản chưa hết hạn, cùng cookie đã tạo đơn. Chạy báo chuyển khoản sau cùng và chỉ dùng dữ liệu thử.",
+      "item": [
+        {
+          "name": "Đọc trạng thái và thời hạn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{paymentBaseUrl}}/status.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"booking_id\":\"{{bookingId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Có giờ máy chủ', () => pm.expect(pm.response.json().data.serverTime).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tạo hoặc tải lại VietQR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{paymentBaseUrl}}/generate-qr.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"booking_id\":\"{{bookingId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('URL VietQR', () => pm.expect(pm.response.json().data.qrUrl).to.include('https://img.vietqr.io/image/'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tải ảnh VietQR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{paymentBaseUrl}}/download-qr.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"booking_id\":\"{{bookingId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ảnh được tải về', () => pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Báo đã chuyển khoản",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{paymentBaseUrl}}/report-transfer.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"booking_id\":\"{{bookingId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Chờ xác minh', () => pm.expect(pm.response.json().data.paymentStatus).to.eql('verifying'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gửi lại thông báo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{paymentBaseUrl}}/report-transfer.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"booking_id\":\"{{bookingId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Tiếp tục chờ xác minh', () => pm.expect(pm.response.json().data.paymentStatus).to.eql('verifying'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

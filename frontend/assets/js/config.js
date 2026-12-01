@@ -14,7 +14,7 @@ export const BOOKING_STATUS = {
 };
 export const STATUS_LABELS = {
   ...BOOKING_STATUS, active: 'Đang hoạt động', inactive: 'Ngừng hoạt động',
-  maintenance: 'Đang bảo trì', paid: 'Đã thanh toán', unpaid: 'Chưa thanh toán',
+  maintenance: 'Đang bảo trì', paid: 'Đã thanh toán', unpaid: 'Chưa thanh toán', awaiting_review: 'Chờ đối soát', verifying: 'Chờ xác minh chuyển khoản', expired: 'Hết hạn thanh toán',
   issued: 'Chờ thanh toán', success: 'Thành công', percent: 'Phần trăm', fixed: 'Số tiền',
   cash: 'Tiền mặt', bank: 'Chuyển khoản', weekday: 'Ngày thường', weekend: 'Cuối tuần', all: 'Tất cả các ngày',
 };

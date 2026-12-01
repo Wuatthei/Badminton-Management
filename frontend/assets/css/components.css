@@ -343,7 +343,7 @@
   font-size:.8125rem;
   color:var(--muted)
 }
-#toasts {
+#toasts, .dialog-toasts {
   position:fixed;
   right:24px;
   bottom:24px;
