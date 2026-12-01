@@ -1,8 +1,9 @@
-import { request } from './api.js';
+import { request } from './api.js?v=logout-20261201';
 import { CONFIG, STATUS_LABELS } from './config.js';
 export { localDate, shiftDate } from './mock-data.js';
 
 export const ROOT = new URL('../../../', import.meta.url).pathname;
+export const AUTH_EVENT_KEY = 'smash-club-auth-event-v1';
 export const link = path => `${ROOT}${path}`;
 export const asset = path => link(`frontend/assets/${path}`);
 export const $ = (selector, parent = document) => parent.querySelector(selector);
@@ -139,8 +140,50 @@ export function renderCustomerShell(user, page) {
   $('.mobile-nav-toggle').onclick = event => { const open = document.body.classList.toggle('public-nav-open'); event.currentTarget.setAttribute('aria-expanded', String(open)); };
   bindLogout();
 }
+// Chỉ xóa các khóa xác thực đã dùng trong dự án; giữ nguyên dữ liệu sân/đặt sân.
+function clearStoredAuthentication() {
+  for (const name of ['localStorage', 'sessionStorage']) {
+    try {
+      const storage = window[name];
+      storage.removeItem(CONFIG.SESSION_KEY);
+      const raw = storage.getItem(CONFIG.STORAGE_KEY);
+      const data = raw ? JSON.parse(raw) : null;
+      let changed = false;
+      if (Array.isArray(data?.accounts)) {
+        data.accounts.forEach(account => {
+          if (!account || typeof account !== 'object') return;
+          for (const field of ['password', 'password_hash', 'token']) {
+            if (Object.hasOwn(account, field)) { delete account[field]; changed = true; }
+          }
+        });
+      }
+      if (changed) storage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(data));
+    } catch { /* Trình duyệt chặn Storage không ngăn việc hủy phiên ở máy chủ. */ }
+  }
+  try { window.localStorage.setItem(AUTH_EVENT_KEY, String(Date.now())); } catch { /* Không lưu danh tính vào tín hiệu này. */ }
+}
+
+let logoutDialogOpen = false;
+let logoutPending = false;
 function bindLogout() {
-  $$('.logout-button').forEach(button => { button.onclick = async () => { await request('logout'); location.href = link('login.html'); }; });
+  $$('.logout-button').forEach(button => { button.onclick = () => {
+    if (logoutDialogOpen || logoutPending) return;
+    logoutDialogOpen = true;
+    const dialog = confirmDialog('Đăng xuất', 'Bạn có chắc chắn muốn đăng xuất không?', async () => {
+      logoutPending = true;
+      const buttons = $$('.logout-button');
+      buttons.forEach(item => { item.disabled = true; });
+      try {
+        await request('logout');
+        clearStoredAuthentication();
+        location.replace(link('login.html'));
+      } finally {
+        logoutPending = false;
+        buttons.forEach(item => { item.disabled = false; });
+      }
+    }, 'Đăng xuất');
+    dialog.addEventListener('close', () => { logoutDialogOpen = false; }, { once: true });
+  }; });
 }
 export async function guard(role) {
   const user = await request('session');

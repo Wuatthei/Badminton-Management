@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { createMockData, localDate } from './mock-data.js';
+import { createMockData, localDate } from './mock-data.js?v=login-20261201';
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const fail = message => { throw new Error(message); };
@@ -25,19 +25,10 @@ function persist(data) {
 function nextId(items, prefix) {
   return prefix + String(Math.max(0, ...items.map(item => Number(item.id.replace(/\D/g, '')) || 0)) + 1).padStart(4, '0');
 }
-function getSession() {
-  try { return JSON.parse(sessionStorage.getItem(CONFIG.SESSION_KEY) || localStorage.getItem(CONFIG.SESSION_KEY) || 'null'); }
-  catch { return null; }
-}
-function accountFor(data) {
-  const session = getSession();
-  const user = data.accounts.find(item => item.id === session?.accountId);
-  if (user?.personId) {
-    const person = data[user.role === 'staff' ? 'employees' : 'customers'].find(item => item.id === user.personId);
-    if (!person || person.status !== 'active') return null;
-  }
-  return user || null;
-}
+// Danh tính này chỉ tồn tại trong bộ nhớ và được api.js lấy từ PHP Session.
+// Dữ liệu role/accountId cũ trong LocalStorage không được dùng để xác thực.
+let authenticatedUser = null;
+function accountFor() { return authenticatedUser; }
 function requireUser(data, roles = ['admin', 'staff', 'customer']) {
   const user = accountFor(data);
   if (!user || !roles.includes(user.role)) fail('Bạn không có quyền thực hiện thao tác này. Vui lòng đăng nhập lại.');
@@ -105,7 +96,9 @@ const permissions = {
 };
 
 export const MockService = {
-  async execute(action, payload = {}) {
+  async execute(action, payload = {}, sessionUser = null) {
+    if (['login', 'session', 'logout'].includes(action)) fail('Xác thực phải được xử lý bởi API PHP.');
+    authenticatedUser = sessionUser;
     const data = load();
     let result;
     if (action === 'read') {
@@ -116,26 +109,7 @@ export const MockService = {
       if (user.role === 'customer') return clone({ ...publicData, user: safeData.user, customers: data.customers.filter(item => item.id === user.personId), bookings: data.bookings.map(item => item.customerId === user.personId ? item : { courtId: item.courtId, date: item.date, start: item.start, end: item.end, status: item.status }).filter(item => item.status !== 'cancelled' || item.customerId === user.personId), invoices: data.invoices.filter(item => item.customerId === user.personId) });
       return clone(safeData);
     }
-    if (action === 'session') { const user = accountFor(data); return user ? clone({ ...user, password: undefined }) : null; }
-    if (action === 'login') {
-      const user = data.accounts.find(item => (item.email.toLowerCase() === payload.email.trim().toLowerCase() || item.role === payload.email.trim().toLowerCase()) && item.password === payload.password);
-      if (!user) fail('Email hoặc mật khẩu chưa chính xác.');
-      const session = JSON.stringify({ accountId: user.id });
-      sessionStorage.removeItem(CONFIG.SESSION_KEY); localStorage.removeItem(CONFIG.SESSION_KEY);
-      (payload.remember ? localStorage : sessionStorage).setItem(CONFIG.SESSION_KEY, session);
-      if (!accountFor(data)) { sessionStorage.removeItem(CONFIG.SESSION_KEY); localStorage.removeItem(CONFIG.SESSION_KEY); fail('Tài khoản đã ngừng hoạt động.'); }
-      return clone({ ...user, password: undefined });
-    }
-    if (action === 'logout') { sessionStorage.removeItem(CONFIG.SESSION_KEY); localStorage.removeItem(CONFIG.SESSION_KEY); return true; }
-    if (action === 'register') {
-      if (!payload.name?.trim() || !/^0\d{9}$/.test(payload.phone) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) || payload.password?.length < 8) fail('Vui lòng kiểm tra họ tên, email, số điện thoại và mật khẩu tối thiểu 8 ký tự.');
-      if (data.accounts.some(item => item.email.toLowerCase() === payload.email.toLowerCase()) || data.customers.some(item => item.email.toLowerCase() === payload.email.toLowerCase())) fail('Email đã được sử dụng.');
-      if (data.customers.some(item => item.phone === payload.phone)) fail('Số điện thoại đã được sử dụng.');
-      const customer = { id: nextId(data.customers, 'KH'), name: payload.name.trim(), email: payload.email.toLowerCase(), phone: payload.phone, joined: localDate(), status: 'active', avatar: '' };
-      data.customers.push(customer);
-      data.accounts.push({ id: nextId(data.accounts, 'TK'), role: 'customer', personId: customer.id, name: customer.name, email: customer.email, phone: customer.phone, password: payload.password, avatar: '' });
-      result = customer;
-    } else if (action === 'quote') { return clone(quote(data, payload));
+    if (action === 'quote') { return clone(quote(data, payload));
     } else if (action === 'save') {
       requireUser(data, permissions[payload.entity] || []);
       const items = data[payload.entity];
@@ -262,7 +236,7 @@ export const MockService = {
     } else if (action === 'reset') {
       requireUser(data, ['admin']);
       persist(createMockData()); return true;
-    } else if (action !== 'register') fail('Thao tác chưa được hỗ trợ.');
+    } else fail('Thao tác chưa được hỗ trợ.');
     persist(data);
     return clone(result);
   },

@@ -1,0 +1,803 @@
+{
+  "info": {
+    "name": "Badminton Management - Đăng nhập và đăng xuất PHP Session",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Điền email/password của tài khoản active hiện có và expected_role (customer/admin), rồi chạy 01-15 đúng thứ tự với Cookie Jar bật. Không tạo tài khoản/admin, không sửa dữ liệu. Xem LOGIN_TESTS.md để kiểm tra inactive/blocked/admin bằng tài khoản thử riêng. Đã bổ sung 16-23 để thử logout: header X-Requested-With bắt buộc, không body, dùng Cookie Jar; kiểm tra CSRF và session đã hủy. Xem LOGOUT_TESTS.md."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:9000/badminton-management"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "expected_role",
+      "value": "customer"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - GET không được hỗ trợ",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - JSON sai",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Email trống",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Mật khẩu trống",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Email sai định dạng",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"invalid-email\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Thiếu email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Kiểu mật khẩu không phải chuỗi",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Email không tồn tại",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"nonexistent-login-test@example.test\",\n  \"password\": \"Invalid-Test123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Sai mật khẩu",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"Deliberately-Wrong-Test123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - SQL injection không đăng nhập được",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"a'or'1'='1@example.test\",\n  \"password\": \"Invalid-Test123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Đăng nhập hợp lệ",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });",
+              "pm.test(\"Vai trò từ database\", () => pm.expect(result.data.role).to.eql(pm.collectionVariables.get(\"expected_role\")));",
+              "const cookie = (pm.response.headers.get(\"Set-Cookie\") || \"\").toLowerCase();",
+              "pm.test(\"Cookie HttpOnly và SameSite\", () => { pm.expect(cookie).to.include(\"httponly\"); pm.expect(cookie).to.include(\"samesite=lax\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - PHP Session tồn tại trong Cookie Jar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"session\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });",
+              "pm.test(\"Có tài khoản trong phiên\", () => pm.expect(result.data.email).to.eql(pm.collectionVariables.get(\"email\").trim()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Không nâng quyền bằng role hoặc redirect_url từ client",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"admin\",\n  \"redirect_url\": \"https://example.test/evil\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });",
+              "pm.test(\"Không tin role client\", () => pm.expect(result.data.role).to.eql(pm.collectionVariables.get(\"expected_role\")));",
+              "pm.test(\"Không chuyển hướng ra ngoài\", () => pm.expect(result.redirect_url).to.match(/^\\/badminton-management\\/frontend\\/(admin|customer)\\//));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Sai thông tin không giữ phiên đã đăng nhập",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"Deliberately-Wrong-Test123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Phiên sau đăng nhập thất bại",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"session\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });",
+              "pm.test(\"Phiên không giữ danh tính cũ\", () => pm.expect(result.data).to.eql(null));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Đăng nhập lại để thử logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/login.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); if(result.data) pm.expect(result.data).not.to.have.property(\"password\"); });",
+              "pm.test(\"Vai trò từ database\", () => pm.expect(result.data.role).to.eql(pm.collectionVariables.get(\"expected_role\")));",
+              "const cookie = (pm.response.headers.get(\"Set-Cookie\") || \"\").toLowerCase();",
+              "pm.test(\"Cookie HttpOnly và SameSite\", () => { pm.expect(cookie).to.include(\"httponly\"); pm.expect(cookie).to.include(\"samesite=lax\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Thiếu header chống CSRF bị từ chối",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/backend/api/logout.php",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 - Phiên vẫn còn sau request CSRF bị chặn",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/backend/api/login.php",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"session\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Phiên còn hợp lệ\", () => { pm.expect(result.data).not.to.eql(null); pm.expect(result.data.role).to.eql(pm.collectionVariables.get(\"expected_role\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 - Logout không body, hủy Session và cookie",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/backend/api/logout.php",
+        "header": [
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Đúng định dạng logout\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.eql(\"Đăng xuất thành công!\"); });",
+              "pm.test(\"Cookie hết hạn\", () => pm.expect((pm.response.headers.get(\"Set-Cookie\") || \"\").toLowerCase()).to.include(\"max-age=0\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 - Session sau logout không còn danh tính",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/backend/api/login.php",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"session\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Không còn đăng nhập\", () => pm.expect(result.data).to.eql(null));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 - Logout lặp lại vẫn thành công",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/backend/api/logout.php",
+        "header": [
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Đúng định dạng logout\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.eql(\"Đăng xuất thành công!\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 - GET logout trả 405",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/backend/api/logout.php",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 - Origin khác bị chặn",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/backend/api/logout.php",
+        "header": [
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          },
+          {
+            "key": "Origin",
+            "value": "https://untrusted.example"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "const result = pm.response.json();",
+              "pm.test(\"success đúng\", () => pm.expect(result.success).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

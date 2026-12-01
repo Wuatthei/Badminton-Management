@@ -31,11 +31,8 @@ export function createMockData() {
     { id: 'NV001', name: 'Trần Minh Khang', phone: '0900000091', email: 'staff@example.com', position: 'Lễ tân', joined: shiftDate(today, -180), status: 'active', avatar: '' },
     { id: 'NV002', name: 'Lê Ngọc Mai', phone: '0900000092', email: 'nhanvien2@example.com', position: 'Vận hành sân', joined: shiftDate(today, -100), status: 'active', avatar: '' },
   ];
-  const accounts = [
-    { id: 'TK001', role: 'admin', name: 'Nguyễn Hoàng', email: 'admin@example.com', password: 'Admin123', phone: '0900000099', avatar: '' },
-    { id: 'TK002', role: 'staff', personId: 'NV001', name: employees[0].name, email: 'staff@example.com', password: 'Staff123', phone: employees[0].phone, avatar: '' },
-    { id: 'TK003', role: 'customer', personId: 'KH001', name: customers[0].name, email: 'customer@example.com', password: 'Customer123', phone: customers[0].phone, avatar: '' },
-  ];
+  // Tài khoản thật được xác thực ở MySQL, không tạo tài khoản/mật khẩu mẫu.
+  const accounts = [];
   const timeSlots = [
     { id: 'KG01', courtId: 'all', start: '06:00', end: '17:00', dayType: 'weekday', price: 80000, status: 'active' },
     { id: 'KG02', courtId: 'all', start: '17:00', end: '23:00', dayType: 'weekday', price: 120000, status: 'active' },

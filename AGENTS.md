@@ -1,3 +1,29 @@
+# Quy định backend hiện hành
+
+Các quy định sau áp dụng từ bây giờ cho mọi nhiệm vụ phát triển API:
+
+- Tất cả API PHP phải nằm trong thư mục `backend/api/`.
+- Mỗi API được viết trong một file PHP riêng biệt; không tạo API trùng lặp.
+- Tất cả file cấu hình backend phải nằm trong `backend/config/`.
+- Sử dụng chung duy nhất `backend/config/database.php` để kết nối MySQL bằng PDO.
+- Tuyệt đối không tạo thư mục `api` ở thư mục gốc của dự án.
+- Tuân thủ cấu trúc hiện tại; không tự ý thay đổi giao diện hoặc cấu trúc cơ sở dữ liệu.
+- API đăng ký duy nhất là `backend/api/register.php`, dùng `require_once __DIR__ . '/../config/database.php';`.
+- Endpoint đăng ký: `http://localhost:9000/badminton-management/backend/api/register.php`.
+- API đăng nhập duy nhất là `backend/api/login.php`, dùng chung `backend/config/database.php`.
+- Đăng nhập xác thực email/mật khẩu trong MySQL bằng PDO/password_verify và quản lý bằng PHP Session. Không xác thực bằng tài khoản mẫu hoặc role trong LocalStorage.
+- Đăng nhập chỉ hỗ trợ hai vai trò admin/customer hiện có trong database; không tự tạo admin, thêm staff hoặc sửa cấu trúc bảng.
+- PHP Session dùng cookie HttpOnly, SameSite=Lax, Secure khi thực sự chạy HTTPS; tạo lại Session ID sau đăng nhập thành công.
+- API đăng xuất duy nhất là `backend/api/logout.php`, POST, dùng chung cơ chế PHP Session. Không ràng buộc role khi hủy phiên: admin/staff/customer dùng cùng API, không mở rộng ENUM hay thay đổi đăng nhập.
+- Logout không truy vấn MySQL hoặc nạp cấu hình PDO; phải xóa toàn bộ Session, hủy phiên và làm hết hạn cookie với đúng path/thuộc tính.
+- Logout yêu cầu X-Requested-With: XMLHttpRequest; kiểm tra Origin/Referer/Sec-Fetch-Site khi có, không mở wildcard CORS. Request nguồn sai trả 403 trước khi đụng đến Session.
+- Các nút logout dùng xác nhận chung; chỉ xóa xác thực trong Storage/chuyển login sau khi API thành công. Trang khôi phục bằng Back/Forward cache phải kiểm tra lại Session.
+- Chỉ triển khai nghiệp vụ được người dùng yêu cầu; hiện có đăng ký, đăng nhập/đọc phiên, đăng xuất và công cụ kiểm tra kết nối. Chưa triển khai quên hoặc đổi mật khẩu backend.
+
+Phần bên dưới ghi lại yêu cầu của giai đoạn frontend ban đầu. Các câu chỉ làm frontend hoặc chưa tạo PHP trong phần đó mô tả giai đoạn cũ; với nhiệm vụ backend được người dùng giao, áp dụng các quy định hiện hành ở trên.
+
+---
+
 # PROMPT: XÂY DỰNG FRONTEND WEBSITE QUẢN LÝ SÂN CẦU LÔNG
 
 ## 1. Giới thiệu dự án
@@ -137,6 +163,13 @@ badminton-management/
 │       └── fonts/
 │
 ├── backend/
+│   ├── api/
+│   │   ├── register.php
+│   │   ├── login.php
+│   │   ├── logout.php
+│   │   └── test_connection.php
+│   ├── config/
+│   │   └── database.php
 │   └── README.md
 │
 └── README.md
@@ -720,9 +753,9 @@ backend/
 │   └── database.php
 │
 └── api/
-    ├── auth/
-    │   ├── login.php
-    │   └── register.php
+    ├── register.php
+    ├── login.php
+    ├── logout.php
     │
     ├── courts/
     │   ├── get_all.php

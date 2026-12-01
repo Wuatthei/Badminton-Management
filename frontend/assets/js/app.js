@@ -1,5 +1,5 @@
-import { request } from './api.js';
-import { $, $$, guard, renderAdminShell, renderCustomerShell, errorState, toast, esc, icon } from './common.js';
+import { request } from './api.js?v=logout-20261201';
+import { $, $$, guard, renderAdminShell, renderCustomerShell, errorState, toast, esc, icon, AUTH_EVENT_KEY } from './common.js?v=logout-20261201';
 import { CONFIG } from './config.js';
 
 async function boot() {
@@ -34,7 +34,37 @@ async function boot() {
   if (window.matchMedia('(max-width: 760px)').matches) $('#sidebar-toggle')?.setAttribute('aria-expanded', 'false');
 }
 boot().catch(errorState);
-// Refresh when another same-origin tab changes shared data or a remembered login.
+// Trang lấy lại từ Back/Forward cache phải xác thực lại, không dùng danh tính cũ.
+let sessionCheckPromise = null;
+function pageRequiresSession() {
+  const { role, page } = document.body.dataset;
+  return role === 'admin' || role === 'staff'
+    || (role === 'customer' && ['booking', 'booking-confirmation', 'my-bookings', 'booking-detail', 'profile'].includes(page));
+}
+async function revalidatePageSession() {
+  if (sessionCheckPromise) return sessionCheckPromise;
+  const app = $('#app');
+  if (app) app.style.visibility = 'hidden';
+  sessionCheckPromise = (async () => {
+    try {
+      const user = await request('session');
+      if (pageRequiresSession() && !user) { location.replace(link('login.html')); return; }
+      if (pageRequiresSession() && user.role !== document.body.dataset.role) {
+        location.replace(link(`frontend/${user.role}/${user.role === 'customer' ? 'courts' : 'dashboard'}.html`));
+        return;
+      }
+      await boot();
+      if ($('#app')) $('#app').style.visibility = '';
+    } catch (error) {
+      errorState(error);
+      if ($('#app')) $('#app').style.visibility = '';
+    }
+  })();
+  try { await sessionCheckPromise; } finally { sessionCheckPromise = null; }
+}
+window.addEventListener('pagehide', () => { if ($('#app')) $('#app').style.visibility = 'hidden'; });
+window.addEventListener('pageshow', event => { if (event.persisted) revalidatePageSession(); });
 window.addEventListener('storage', event => {
-  if ([CONFIG.STORAGE_KEY, CONFIG.SESSION_KEY].includes(event.key)) location.reload();
+  if ([CONFIG.SESSION_KEY, AUTH_EVENT_KEY].includes(event.key)) revalidatePageSession();
+  else if (event.key === CONFIG.STORAGE_KEY) location.reload();
 });

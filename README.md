@@ -1,36 +1,36 @@
 # Smash Club – Website quản lý sân cầu lông
 
-Frontend chạy trực tiếp trên Apache/XAMPP, xây dựng theo `AGENTS.md` ở thư mục gốc. Toàn bộ giao diện sử dụng tiếng Việt, tiền VNĐ, thời gian 24 giờ và ngày hiển thị dd/MM/yyyy. Hình minh họa SVG được lưu cục bộ; không phụ thuộc CDN.
+Website chạy trực tiếp trên Apache/XAMPP. Giao diện được xây dựng theo `AGENTS.md`; đăng ký và đăng nhập đã được kết nối PHP/MySQL; đăng nhập thực hiện theo `LOGIN_TASK.md`. Toàn bộ giao diện sử dụng tiếng Việt, tiền VNĐ, thời gian 24 giờ và ngày hiển thị dd/MM/yyyy. Hình minh họa SVG được lưu cục bộ; không phụ thuộc CDN.
 
 ## Chạy dự án
 
 1. Mở `C:\xampp\htdocs\badminton-management` bằng Visual Studio Code.
 2. Bật Apache trong XAMPP. Apache của dự án dùng cổng **9000**.
 3. Truy cập **http://localhost:9000/badminton-management/**.
-4. Chọn **Đăng nhập**, chọn một tài khoản mẫu để tự điền rồi bấm **Đăng nhập**.
+4. Bật MySQL cổng **3307**, mở **Đăng nhập**, nhập email/mật khẩu của tài khoản đã đăng ký. Không còn đăng nhập bằng tài khoản mẫu hoặc tên vai trò.
 
-Không cần npm, Node.js, framework, PHP hay MySQL để chạy website. Không mở HTML bằng `file://`: JavaScript ES Modules cần được phục vụ qua HTTP. MySQL cổng 3307 là định hướng tương lai và không được sử dụng trong giai đoạn này.
+Không cần npm, Node.js hoặc framework. Không mở HTML bằng `file://`: JavaScript ES Modules cần được phục vụ qua HTTP. Để đăng ký tài khoản, bật thêm MySQL cổng **3307**; PHP/PDO dùng cấu hình có sẵn tại `backend/config/database.php` và bảng `badminton_management.users` do bạn đã tạo. Mở **http://localhost:9000/badminton-management/register.html**. Hướng dẫn Postman, SQL kiểm chứng và kết quả kiểm thử: [postman/REGISTER_TESTS.md](postman/REGISTER_TESTS.md).
 
-## Tài khoản thử nghiệm
+## Đăng nhập và phiên
 
-| Vai trò | Email / tên đăng nhập | Mật khẩu | Trang sau đăng nhập |
-| --- | --- | --- | --- |
-| Quản trị viên | admin@example.com / admin | Admin123 | frontend/admin/dashboard.html |
-| Nhân viên | staff@example.com / staff | Staff123 | frontend/staff/dashboard.html |
-| Khách hàng | customer@example.com / customer | Customer123 | frontend/customer/courts.html |
+Mở **http://localhost:9000/badminton-management/login.html** và dùng tài khoản trong bảng MySQL `users`. API chỉ hỗ trợ `admin` và `customer`; đăng ký tiếp tục tạo `customer/active`. Không tự tạo admin hoặc thay đổi tài khoản có sẵn.
 
-Các tài khoản, họ tên, số điện thoại, địa chỉ và giao dịch đều là dữ liệu giả lập. Không nhập thông tin nhạy cảm hoặc mật khẩu thật. Tài khoản mới đăng ký có vai trò khách hàng. Hồ sơ nhân viên mới tạo không tự sinh tài khoản đăng nhập; tài khoản mẫu nhân viên liên kết NV001.
+Đăng nhập dùng PHP Session với cookie HttpOnly, SameSite=Lax và Secure khi HTTPS. Mật khẩu không được lưu trong LocalStorage/SessionStorage. Vai trò được lấy từ MySQL; URL `next` và role gửi từ trình duyệt không quyết định trang đích. Admin đến `frontend/admin/dashboard.html`, customer đến `frontend/customer/courts.html`.
+
+Checkbox ghi nhớ đăng nhập dài hạn được vô hiệu hóa; khu vực tài khoản mẫu đã bỏ. Các nút đăng xuất ở admin/staff/customer dùng một API PHP Session: xác nhận, hủy Session/cookie, xóa xác thực cũ trong Storage rồi chuyển về login. Chọn Quay lại giữ nguyên phiên. Trang trở lại bằng Back được kiểm tra phiên trước khi hiển thị lại. Khôi phục/đổi mật khẩu và backend sân/đặt sân/thanh toán chưa được triển khai.
+
+Xem [postman/LOGIN_TESTS.md](postman/LOGIN_TESTS.md) để dùng Postman, kiểm tra PHP Session và đọc kết quả kiểm thử. Nếu trình duyệt còn giữ mã cũ, dùng Ctrl+F5 hoặc [URL có phiên bản](http://localhost:9000/badminton-management/login.html?verify=login-20261201).
 
 ## Công nghệ và cấu trúc
 
 - HTML5, CSS3 với CSS Variables, JavaScript thuần và ES Modules.
 - SVG cho icon, biểu đồ và hình minh họa sân/dịch vụ.
-- LocalStorage cho dữ liệu mẫu; SessionStorage cho phiên thông thường. Chọn “Ghi nhớ đăng nhập” để lưu phiên vào LocalStorage.
-- Fetch API đã có lớp chuẩn bị tích hợp, chưa gọi API thật.
+- LocalStorage chỉ lưu dữ liệu nghiệp vụ mẫu; trạng thái đăng nhập được quản lý ở máy chủ bằng PHP Session.
+- Đăng ký/đăng nhập/đăng xuất gọi PHP thật qua Fetch; dữ liệu nghiệp vụ khác vẫn là mẫu.
 
 ```text
 badminton-management/
-├── AGENTS.md                         # Yêu cầu gốc, giữ nguyên
+├── AGENTS.md                         # Yêu cầu frontend và quy định backend hiện hành
 ├── index.html                        # Trang chủ khách hàng
 ├── login.html
 ├── register.html
@@ -56,14 +56,22 @@ badminton-management/
 │       ├── images/                   # 10 SVG minh họa cục bộ
 │       ├── icons/                    # Favicon SVG
 │       └── fonts/                    # Dùng font hệ thống hỗ trợ tiếng Việt
-├── backend/README.md                 # Chỉ dự trù, không có PHP/API
-├── database/                         # Thư mục có sẵn, chưa tạo cơ sở dữ liệu
-└── postman/                          # Thư mục có sẵn, dành cho giai đoạn sau
+├── backend/
+│   ├── api/
+│   │   ├── register.php              # API đăng ký khách hàng
+│   │   ├── login.php                 # Đăng nhập và đọc PHP Session
+│   │   ├── logout.php                # Hủy PHP Session, cookie và kiểm tra CSRF
+│   │   └── test_connection.php       # Công cụ kiểm tra kết nối có sẵn
+│   ├── config/
+│   │   └── database.php              # Kết nối PDO dùng chung, giữ nguyên
+│   └── README.md                     # Cấu trúc và hướng dẫn backend
+├── database/                         # Giữ nguyên; không có migration hoặc SQL tạo bảng mới
+└── postman/                          # Collection đăng ký và hướng dẫn kiểm thử
 ```
 
 ## Chức năng đã triển khai
 
-**Dùng chung:** đăng nhập ba vai trò, ghi nhớ phiên, ẩn/hiện mật khẩu, đăng ký khách hàng, kiểm tra biểu mẫu, quên mật khẩu mô phỏng, đổi mật khẩu mẫu, chỉnh sửa hồ sơ và ảnh. Menu, modal xác nhận, toast, loading/error/empty state, tìm kiếm, lọc, sắp xếp và phân trang.
+**Dùng chung:** đăng nhập admin/customer bằng MySQL, đăng xuất chung cho admin/staff/customer, ẩn/hiện mật khẩu, đăng ký khách hàng, kiểm tra biểu mẫu, quên mật khẩu mô phỏng, đổi mật khẩu mẫu, chỉnh sửa hồ sơ và ảnh. Menu, modal xác nhận, toast, loading/error/empty state, tìm kiếm, lọc, sắp xếp và phân trang.
 
 **Admin:** dashboard từ dữ liệu thật trong kho mẫu; quản lý sân, quy tắc giá theo sân/ngày/giờ, khách hàng, nhân viên, dịch vụ/tồn kho, khuyến mãi. Quản lý đặt sân, xem lịch Timeline 06:00–23:00, chuyển ngày, tạo đơn từ ô trống, xem/sửa/hủy/xác nhận đơn. Hóa đơn, in hóa đơn bằng CSS Print, thanh toán tiền mặt/chuyển khoản mô phỏng. Báo cáo theo khoảng ngày, nhóm ngày/tháng/năm, doanh thu sân/dịch vụ, công suất, tỷ lệ hủy, khách hàng/dịch vụ/khung giờ nổi bật, xuất CSV UTF-8. Cài đặt tên, logo, liên hệ, giờ mở cửa, chính sách và thông tin thanh toán.
 
@@ -86,19 +94,21 @@ badminton-management/
 
 ## Dữ liệu và khôi phục
 
-Toàn bộ chức năng sử dụng **Mock Data**. Không có gửi email, tin nhắn, chuyển tiền hay liên hệ thật.
+**Đăng ký, đăng nhập và kiểm tra phiên** sử dụng PHP/MySQL thật. Dữ liệu sân, lịch đặt, hóa đơn và các nghiệp vụ còn lại sử dụng **Mock Data**. Không có gửi email, tin nhắn, chuyển tiền hay liên hệ thật.
 
-Khóa dữ liệu: `smash-club-data-v1`. Khóa phiên: `smash-club-session-v1`. Dữ liệu được dùng chung giữa Admin, Staff và Customer trên **cùng trình duyệt và cùng origin** (`http://localhost:9000`). `127.0.0.1`, HTTPS hoặc cổng khác tạo vùng dữ liệu khác. Tab khác cùng origin tự tải lại khi dữ liệu chung thay đổi. Phiên không ghi nhớ thuộc từng tab.
+Khóa dữ liệu nghiệp vụ mẫu là `smash-club-data-v1`. Khóa phiên cũ `smash-club-session-v1` không còn được dùng để xác thực hoặc phân quyền. PHP Session được dùng chung giữa các tab cùng origin; bộ nhớ trình duyệt không quyết định danh tính. Dữ liệu mẫu vẫn tách biệt khi đổi hostname hoặc cổng.
 
-Khôi phục bằng tài khoản Admin → **Cài đặt hệ thống → Khôi phục dữ liệu mẫu** và xác nhận. Hoặc xóa hai khóa trên trong Developer Tools → Application → Storage rồi tải lại. Việc khôi phục thay thế cả tài khoản đăng ký, ảnh và giao dịch mẫu. Dữ liệu mới có ngày tương đối so với ngày khởi tạo; sau nhiều ngày có thể khôi phục để lịch mẫu luôn sát hôm nay.
+Khôi phục bằng tài khoản Admin → **Cài đặt hệ thống → Khôi phục dữ liệu mẫu** và xác nhận. Hoặc xóa hai khóa trên trong Developer Tools → Application → Storage rồi tải lại. Việc khôi phục chỉ thay thế tài khoản, ảnh và giao dịch mẫu trong trình duyệt; không tác động đến tài khoản đã đăng ký trong MySQL. Dữ liệu mới có ngày tương đối so với ngày khởi tạo; sau nhiều ngày có thể khôi phục để lịch mẫu luôn sát hôm nay.
 
 Trình duyệt chặn LocalStorage sẽ chỉ giữ dữ liệu trong bộ nhớ trang và thông báo giới hạn; khi đó không thể bảo đảm duy trì sau tải lại. Dung lượng ảnh tối đa 600 KB/ảnh. Nếu trình duyệt hết dung lượng, dữ liệu mới cũng có thể không được duy trì.
 
-## Tích hợp PHP sau này
+## Cấu trúc backend và tích hợp PHP sau này
 
-Các trang gọi `request(action, payload)` trong `api.js`; không truy cập LocalStorage để xử lý nghiệp vụ. Chuyển `CONFIG.USE_MOCK_DATA` sang `false` sau khi Backend đã sẵn sàng, và cập nhật `API_BASE_URL`.
+Tất cả API PHP nằm trong `backend/api/`, mỗi API một file; cấu hình nằm trong `backend/config/` và dùng chung `backend/config/database.php`. Không tạo thư mục API ở gốc hoặc bản API trùng lặp. Endpoint đăng ký: **http://localhost:9000/badminton-management/backend/api/register.php**.
 
-Adapter hiện chuẩn bị các file độc lập: `auth/login.php`, `auth/register.php`, `auth/session.php`, `system/bootstrap.php`, `bookings/quote.php`, `bookings/save.php`, `bookings/change_status.php`, `bookings/update_services.php`, `invoices/create.php`, `payments/create.php`, cùng các file `create.php`, `update.php`, `delete.php` theo từng nhóm dữ liệu.
+Các trang gọi `request(action, payload)` trong `api.js`; không truy cập LocalStorage để xử lý nghiệp vụ. Riêng `register`, `login`, `session` và `logout` luôn gọi PHP thật, kể cả khi `USE_MOCK_DATA=true`. Đọc phiên dùng POST `backend/api/login.php` với `{ "action": "session" }`, trả người dùng hiện tại hoặc `null`; không tạo thêm API phiên. Không đổi cấu hình chung để tránh ảnh hưởng những chức năng chưa có backend. Chuyển `CONFIG.USE_MOCK_DATA` sang `false` sau khi Backend đã sẵn sàng, và cập nhật `API_BASE_URL`.
+
+Adapter hiện chuẩn bị các file độc lập: `system/bootstrap.php`, `bookings/quote.php`, `bookings/save.php`, `bookings/change_status.php`, `bookings/update_services.php`, `invoices/create.php`, `payments/create.php`, cùng các file `create.php`, `update.php`, `delete.php` theo từng nhóm dữ liệu.
 
 Request hiện là POST JSON; response thống nhất:
 
@@ -106,12 +116,18 @@ Request hiện là POST JSON; response thống nhất:
 { "success": true, "data": {}, "message": "Thành công" }
 ```
 
-Lỗi dùng mã HTTP phù hợp và `{ "success": false, "message": "Mô tả lỗi" }`. Endpoint bootstrap trả dữ liệu giống kết quả `MockService.execute('read')`, được lọc theo vai trò. Endpoint session trả tài khoản hiện tại hoặc `null`. Nếu muốn dùng GET cho đọc và `get_all.php`/`get_by_id.php`, chỉ đổi adapter, không phải viết lại giao diện.
+Lỗi dùng mã HTTP phù hợp và `{ "success": false, "message": "Mô tả lỗi" }`. Endpoint bootstrap trả dữ liệu giống kết quả `MockService.execute('read')`, được lọc theo vai trò. Chế độ `action=session` của login.php trả tài khoản hiện tại hoặc `null`. Nếu muốn dùng GET cho đọc và `get_all.php`/`get_by_id.php`, chỉ đổi adapter, không phải viết lại giao diện.
 
-Backend tương lai phải xác thực và phân quyền phía server, dùng session an toàn, hash mật khẩu, kiểm tra dữ liệu, CSRF, giao dịch cơ sở dữ liệu để chống trùng lịch/thanh toán đồng thời và tính lại giá trên server. Phân quyền JavaScript và mật khẩu mẫu trong LocalStorage **chỉ phục vụ giao diện**, không phải cơ chế bảo mật thực tế.
+Các API nghiệp vụ tương lai phải kiểm tra PHP Session và phân quyền tại máy chủ, kiểm tra dữ liệu, CSRF, giao dịch để chống trùng lịch/thanh toán và tính lại giá. Điều hướng/guard trên HTML hiện tại hỗ trợ giao diện; không thay thế kiểm tra quyền tại API nghiệp vụ. Không còn dùng mật khẩu mẫu trong trình duyệt để đăng nhập.
 
 ## Kiểm tra và giới hạn
 
 Các kiểm tra nghiệp vụ bao gồm quyền ba vai trò, giá theo giờ, khuyến mãi, tồn kho/hoàn tồn, trùng lịch, lịch liền kề, CRUD, đăng ký/đổi mật khẩu, lập hóa đơn một lần và chống thanh toán lặp. JavaScript đã được kiểm tra cú pháp. Kết quả kiểm tra trình duyệt và responsive được ghi trong `VERIFICATION.md`.
 
-Chưa triển khai: Backend PHP, API thật, MySQL, gửi email thật, khôi phục mật khẩu thật, cổng thanh toán, hoàn tiền, bản đồ trực tuyến, đặt định kỳ, khung giờ nửa tiếng hoặc đồng bộ nhiều thiết bị. Biểu đồ và hóa đơn lấy dữ liệu mô phỏng. Font dùng Segoe UI/Arial sẵn có trên máy. Cần kiểm tra thực tế trên các trình duyệt/thiết bị và máy in đích trước khi dùng trong môi trường thật.
+Ngoài backend đăng ký/đăng nhập/đăng xuất đã hoàn thành, chưa triển khai: backend cho các nghiệp vụ khác, ghi nhớ đăng nhập dài hạn, gửi email thật, khôi phục mật khẩu thật, cổng thanh toán, hoàn tiền, bản đồ trực tuyến, đặt định kỳ, khung giờ nửa tiếng hoặc đồng bộ nhiều thiết bị. Biểu đồ và hóa đơn lấy dữ liệu mô phỏng. Font dùng Segoe UI/Arial sẵn có trên máy. Cần kiểm tra thực tế trên các trình duyệt/thiết bị và máy in đích trước khi dùng trong môi trường thật.
+
+## Đăng xuất
+
+POST **http://localhost:9000/badminton-management/backend/api/logout.php**, header **X-Requested-With: XMLHttpRequest**, không cần body. Frontend tự gửi cookie cùng origin. API kiểm tra nguồn khi có Origin/Referer/Sec-Fetch-Site; không cần PDO/MySQL. GET trả 405, nguồn không hợp lệ trả 403, lỗi hệ thống trả 500.
+
+Xem [postman/LOGOUT_TESTS.md](postman/LOGOUT_TESTS.md). Collection đăng nhập hiện có đã được bổ sung thành 23 request để kiểm tra cả logout và phiên sau khi hủy. Đăng nhập vẫn chỉ hỗ trợ admin/customer theo ENUM hiện có; logout không phụ thuộc role nên hủy được cả PHP Session staff nếu có, không cần thay đổi MySQL.

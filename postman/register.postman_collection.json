@@ -1,0 +1,578 @@
+{
+  "info": {
+    "name": "Badminton Management - Đăng ký tài khoản",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Chạy cả collection đúng thứ tự. Hai request thành công tạo tài khoản thử mới; không xóa dữ liệu. Kiểm chứng role/status trong phpMyAdmin theo REGISTER_TESTS.md. Lỗi database 500 được mô tả riêng và đã kiểm tra trong bản sao biệt lập, không ngắt MySQL thật."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:9000/badminton-management"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Đăng ký hợp lệ",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Nguyễn Văn Kiểm Thử Postman\",\n  \"phone\": \"{{test_phone}}\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Postman-Test123!\",\n  \"terms_accepted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const run = Date.now().toString() + Math.floor(Math.random() * 100000).toString();",
+              "pm.collectionVariables.set(\"test_email\", \"register-postman-\" + run + \"@example.test\");",
+              "pm.collectionVariables.set(\"other_email\", \"register-postman-other-\" + run + \"@example.test\");",
+              "const phone = \"09\" + Math.floor(Math.random() * 100000000).toString().padStart(8, \"0\");",
+              "const other = \"08\" + Math.floor(Math.random() * 100000000).toString().padStart(8, \"0\");",
+              "pm.collectionVariables.set(\"test_phone\", phone);",
+              "pm.collectionVariables.set(\"other_phone\", other);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Bỏ trống họ tên",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"   \",\n  \"phone\": \"{{test_phone}}\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Postman-Test123!\",\n  \"terms_accepted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Email sai định dạng",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Nguyễn Văn Kiểm Thử Postman\",\n  \"phone\": \"{{test_phone}}\",\n  \"email\": \"invalid-email\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Postman-Test123!\",\n  \"terms_accepted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Trùng email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Nguyễn Văn Kiểm Thử Postman\",\n  \"phone\": \"{{other_phone}}\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Postman-Test123!\",\n  \"terms_accepted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });",
+              "pm.test(\"Thông báo email\", () => pm.expect(result.message).to.eql(\"Email này đã được sử dụng.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Số điện thoại không hợp lệ",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Nguyễn Văn Kiểm Thử Postman\",\n  \"phone\": \"12345\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Postman-Test123!\",\n  \"terms_accepted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Trùng số điện thoại",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Nguyễn Văn Kiểm Thử Postman\",\n  \"phone\": \"{{test_phone}}\",\n  \"email\": \"{{other_email}}\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Postman-Test123!\",\n  \"terms_accepted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });",
+              "pm.test(\"Thông báo điện thoại\", () => pm.expect(result.message).to.eql(\"Số điện thoại này đã được sử dụng.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Mật khẩu dưới 8 ký tự",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Nguyễn Văn Kiểm Thử Postman\",\n  \"phone\": \"{{test_phone}}\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Test123\",\n  \"confirm_password\": \"Test123\",\n  \"terms_accepted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Xác nhận mật khẩu không khớp",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Nguyễn Văn Kiểm Thử Postman\",\n  \"phone\": \"{{test_phone}}\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Different123\",\n  \"terms_accepted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Không đồng ý điều khoản",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Nguyễn Văn Kiểm Thử Postman\",\n  \"phone\": \"{{test_phone}}\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Postman-Test123!\",\n  \"terms_accepted\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - GET không được hỗ trợ",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - JSON không hợp lệ",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"full_name\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Không thể tự cấp role admin hoặc status blocked",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Nguyễn Văn Kiểm Thử Postman\",\n  \"phone\": \"{{other_phone}}\",\n  \"email\": \"{{other_email}}\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Postman-Test123!\",\n  \"terms_accepted\": true,\n  \"role\": \"admin\",\n  \"status\": \"blocked\",\n  \"id\": 999999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Chuỗi true không thay thế boolean true",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Nguyễn Văn Kiểm Thử Postman\",\n  \"phone\": \"{{test_phone}}\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Postman-Test123!\",\n  \"terms_accepted\": \"true\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Họ tên quá 100 ký tự",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"ĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐ\",\n  \"phone\": \"{{test_phone}}\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Postman-Test123!\",\n  \"terms_accepted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Kiểu số điện thoại phải là chuỗi",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/backend/api/register.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Nguyễn Văn Kiểm Thử Postman\",\n  \"phone\": 901234567,\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Postman-Test123!\",\n  \"confirm_password\": \"Postman-Test123!\",\n  \"terms_accepted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"JSON có success/message\", () => { pm.expect(result).to.have.all.keys(\"success\", \"message\"); pm.expect(result.message).to.be.a(\"string\"); });",
+              "pm.test(\"Trạng thái success\", () => pm.expect(result.success).to.eql(false));",
+              "pm.test(\"Không trả mật khẩu\", () => { pm.expect(result).not.to.have.property(\"password\"); pm.expect(result).not.to.have.property(\"confirm_password\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
